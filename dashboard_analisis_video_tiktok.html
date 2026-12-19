@@ -1,0 +1,1970 @@
+<!DOCTYPE html>
+<html lang="id" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>INSTIKI — Dashboard Analisis Video TikTok</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Google Fonts: Inter & Plus Jakarta Sans -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['"Plus Jakarta Sans"', 'Inter', 'sans-serif']
+                    },
+                    colors: {
+                        instiki: {
+                            red: '#C8102E',
+                            redDark: '#991B1B',
+                            redSoft: '#FEF2F2',
+                            navy: '#0E224A',
+                            gold: '#FFB800'
+                        },
+                        tiktok: {
+                            cyan: '#25F4EE',
+                            coral: '#FE2C55'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+        .dark ::-webkit-scrollbar-thumb { background: #475569; }
+
+        .transition-theme {
+            transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease;
+        }
+
+        .section-panel {
+            display: none;
+            position: relative;
+            z-index: 10;
+        }
+        .section-panel.is-active {
+            display: block;
+            animation: fadeSlideIn 0.22s ease-out;
+        }
+        @keyframes fadeSlideIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .instiki-select {
+            appearance: none;
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%23C8102E' stroke-width='2.4'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M19 9l-7 7-7-7'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 0.9rem center;
+            background-size: 1.05rem 1.05rem;
+        }
+
+        /* Aksen garis tipis khas TikTok di bawah strip merah INSTIKI */
+        .tiktok-accent-strip {
+            background: linear-gradient(90deg, #990000 0%, #C8102E 58%, #FE2C55 82%, #25F4EE 100%);
+        }
+
+        /* Badge TikTok dengan efek duotone halus saat hover */
+        .tiktok-badge-pill {
+            box-shadow: 0 0 0 1px rgba(15, 23, 42, 0.08), -2px 0 0 rgba(37, 244, 238, 0.55), 2px 0 0 rgba(254, 44, 85, 0.55);
+        }
+
+        /* Aksen kolom/kartu TikTok halus di atas dominasi Merah & Putih INSTIKI */
+        .tiktok-col-accent {
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+        }
+        .tiktok-col-accent::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2.5px;
+            background: linear-gradient(90deg, #C8102E 0%, #FE2C55 68%, #25F4EE 100%);
+            opacity: 0.85;
+        }
+        .tiktok-col-accent:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 24px -12px rgba(15, 23, 42, 0.2), -2px 0 0 rgba(37, 244, 238, 0.35), 2px 0 0 rgba(254, 44, 85, 0.35);
+            border-color: rgba(254, 44, 85, 0.35);
+        }
+    </style>
+</head>
+<body class="bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 font-sans antialiased min-h-screen flex flex-col transition-theme">
+
+    <!-- Header Merah & Putih INSTIKI + Aksen Halus TikTok -->
+    <header class="sticky top-0 z-50 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 shadow-sm transition-theme">
+        <div class="h-1.5 w-full tiktok-accent-strip"></div>
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-4">
+            <!-- Logo Horizontal SVG Vektor INSTIKI (Tajam / Vector Crisp) -->
+            <div class="flex items-center gap-3.5 min-w-0">
+                <a href="javascript:void(0)" onclick="switchSection('desc')" class="shrink-0 flex items-center focus:outline-none group" title="Deskripsi Video INSTIKI">
+                    <!-- Wadah Logo Dinamis (Default SVG INSTIKI / Logo Kustom) -->
+                    <span id="brandLogoSlot" class="inline-flex items-center h-10 sm:h-11 max-w-[230px] sm:max-w-[270px]">
+                        <svg id="defaultInstikiSvg" viewBox="0 0 470 100" class="h-10 sm:h-11 w-auto" shape-rendering="geometricPrecision" text-rendering="geometricPrecision" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Logo Horizontal INSTIKI">
+                            <!-- Emblem Sayap/Burung Geometris INSTIKI (mengacu pada Vertical-Logo-1024x1024_2.png) -->
+                            <g transform="translate(4, 5)">
+                                <!-- Sayap kiri merah tua (#990000) -->
+                                <polygon points="0,33 74,56 91,86 24,49" fill="#990000"/>
+                                <!-- Faset bayangan bawah sayap -->
+                                <polygon points="74,56 95,64 91,86" fill="#7A0000"/>
+                                <!-- Cutout paruh/kepala burung putih -->
+                                <polygon points="46,48 64,45 58,53 74,55 54,58" fill="#FFFFFF"/>
+                                <!-- Sayap kanan atas emas (#FFB800) -->
+                                <polygon points="95,48 164,0 112,58 95,64" fill="#FFB800"/>
+                                <!-- Sayap kanan bawah merah terang (#FF0000) -->
+                                <polygon points="164,0 102,86 95,64 112,58" fill="#FF0000"/>
+                                <!-- Faset tepi kanan -->
+                                <polygon points="164,0 118,78 102,86" fill="#D90429"/>
+                            </g>
+                            <!-- Tipografi INSTIKI & Subteks -->
+                            <g transform="translate(178, 63)">
+                                <text x="0" y="0" font-family="'Plus Jakarta Sans', Inter, Arial, sans-serif" font-weight="800" font-size="52" letter-spacing="2.2" fill="#0E224A" class="dark:fill-white">INSTIKI</text>
+                                <!-- Lengkungan merah di atas huruf S -->
+                                <path d="M 80 -40 Q 98 -50 115 -38" stroke="#C8102E" stroke-width="6" fill="none" stroke-linecap="round"/>
+                                <text x="1" y="21" font-family="Inter, Arial, sans-serif" font-weight="700" font-size="11.4" letter-spacing="0.55" fill="#0F172A" class="dark:fill-slate-300">INSTITUT BISNIS DAN TEKNOLOGI INDONESIA</text>
+                            </g>
+                        </svg>
+                    </span>
+                </a>
+
+                <div class="hidden md:block h-8 w-px bg-slate-200 dark:bg-slate-700"></div>
+
+                <!-- Badge Analisis TikTok + Logo TikTok SVG Vektor -->
+                <div class="hidden sm:flex items-center gap-2.5 min-w-0">
+                    <span class="tiktok-badge-pill inline-flex items-center justify-center w-8 h-8 rounded-xl bg-slate-950 text-white shrink-0" title="TikTok Analytics">
+                        <svg viewBox="0 0 24 24" class="w-4 h-4" shape-rendering="geometricPrecision" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Logo TikTok">
+                            <path d="M16.6 5.82A4.28 4.28 0 0 1 15.54 3h-3.09v12.4a2.59 2.59 0 0 1-2.59 2.5c-1.42 0-2.6-1.16-2.6-2.6 0-1.72 1.66-3.01 3.37-2.48V9.66c-3.45-.46-6.47 2.22-6.47 5.64 0 3.33 2.76 5.7 5.69 5.7 3.14 0 5.69-2.55 5.69-5.7V9.01a7.35 7.35 0 0 0 4.3 1.38V7.3s-1.88.09-3.34-1.48Z" fill="#25F4EE" transform="translate(-0.7, -0.5)"/>
+                            <path d="M16.6 5.82A4.28 4.28 0 0 1 15.54 3h-3.09v12.4a2.59 2.59 0 0 1-2.59 2.5c-1.42 0-2.6-1.16-2.6-2.6 0-1.72 1.66-3.01 3.37-2.48V9.66c-3.45-.46-6.47 2.22-6.47 5.64 0 3.33 2.76 5.7 5.69 5.7 3.14 0 5.69-2.55 5.69-5.7V9.01a7.35 7.35 0 0 0 4.3 1.38V7.3s-1.88.09-3.34-1.48Z" fill="#FE2C55" transform="translate(0.7, 0.5)"/>
+                            <path d="M16.6 5.82A4.28 4.28 0 0 1 15.54 3h-3.09v12.4a2.59 2.59 0 0 1-2.59 2.5c-1.42 0-2.6-1.16-2.6-2.6 0-1.72 1.66-3.01 3.37-2.48V9.66c-3.45-.46-6.47 2.22-6.47 5.64 0 3.33 2.76 5.7 5.69 5.7 3.14 0 5.69-2.55 5.69-5.7V9.01a7.35 7.35 0 0 0 4.3 1.38V7.3s-1.88.09-3.34-1.48Z" fill="#FFFFFF"/>
+                        </svg>
+                    </span>
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-1.5">
+                            <span id="dashboardSubtitle" class="text-[11px] font-bold uppercase tracking-wider text-[#C8102E] truncate">Analisis TikTok</span>
+                            <span class="inline-block w-1.5 h-1.5 rounded-full bg-[#25F4EE] ring-1 ring-[#FE2C55] shrink-0"></span>
+                        </div>
+                        <h1 id="dashboardTitle" class="text-sm font-extrabold text-[#0E224A] dark:text-white truncate">Review Kampus INSTIKI</h1>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Kontrol Kanan -->
+            <div class="flex items-center gap-2 ml-auto">
+                <button type="button" id="openBrandingBtn" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-[#FEF2F2] dark:bg-red-950/40 border border-[#C8102E]/30 text-[#C8102E] dark:text-red-300 hover:bg-[#C8102E] hover:text-white transition-colors cursor-pointer">
+                    <i class="fa-solid fa-sliders"></i>
+                    <span class="hidden sm:inline">Atur Judul &amp; Logo</span>
+                </button>
+                <button type="button" id="resetAllBtn" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-red-50 hover:text-[#C8102E] hover:border-[#FE2C55]/50 transition-colors cursor-pointer">
+                    <i class="fa-solid fa-rotate-left"></i>
+                    <span class="hidden sm:inline">Reset Semua</span>
+                </button>
+                <button type="button" id="themeToggle" aria-label="Ganti Mode Gelap atau Terang" class="inline-flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-amber-300 hover:border-[#25F4EE] transition-colors cursor-pointer">
+                    <i class="fa-solid fa-moon dark:hidden"></i>
+                    <i class="fa-solid fa-sun hidden dark:inline"></i>
+                    <span class="hidden sm:inline">Tema</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Konten Utama -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+        <!-- Bar Pemilihan Bagian (Dropdown Modern) -->
+        <nav class="tiktok-col-accent relative z-40 pointer-events-auto bg-white dark:bg-slate-900 rounded-2xl p-4 sm:px-6 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4 transition-theme" aria-label="Pilih Bagian Analisis">
+            <div class="flex flex-col sm:flex-row sm:items-center gap-3 flex-1 min-w-0">
+                <label for="sectionSelect" class="text-sm font-extrabold text-[#0E224A] dark:text-white whitespace-nowrap flex items-center gap-2">
+                    <span class="w-2.5 h-2.5 rounded-full bg-[#C8102E]/80 ring-2 ring-[#25F4EE]/35"></span>
+                    Pilih Bagian:
+                </label>
+                <select id="sectionSelect" class="instiki-select flex-1 min-w-0 px-4 py-2.5 pr-11 text-sm font-semibold text-slate-800 dark:text-slate-100 bg-slate-50/70 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 hover:border-[#C8102E]/50 rounded-xl shadow-xs focus:outline-none focus:border-[#C8102E]/70 focus:ring-4 focus:ring-[#C8102E]/10 dark:focus:ring-red-900/30 cursor-pointer transition-all">
+                    <option value="desc">Deskripsi Video (02:30 Menit | Review Kampus)</option>
+                    <option value="davin">Akun Davin (559 Views)</option>
+                    <option value="diah">Akun Diah (82 Views)</option>
+                    <option value="gusdeva">Akun Gus Deva (11 Views)</option>
+                    <option value="priska">Akun Priska (3 Views)</option>
+                    <option value="gabungan">Gabungan &amp; Perbandingan (Total 655 Views)</option>
+                </select>
+            </div>
+            <span id="activeSectionBadge" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 shrink-0 self-start sm:self-auto">
+                <i class="fa-solid fa-clapperboard text-[#C8102E]/80"></i>
+                Deskripsi Video
+            </span>
+        </nav>
+
+        <!-- TAB 1: DESKRIPSI VIDEO (Tanpa tombol pindah tab di bawah) -->
+        <section id="panel-desc" class="section-panel is-active space-y-6">
+            <div class="tiktok-col-accent bg-white dark:bg-slate-900 rounded-2xl p-6 sm:p-8 border border-slate-200 dark:border-slate-800 shadow-sm border-t-4 border-t-[#C8102E] space-y-6 transition-theme">
+                <div class="flex flex-wrap items-start justify-between gap-4">
+                    <div>
+                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-[#FEF2F2] text-[#C8102E] border border-red-200 mb-2">
+                            Profil Konten
+                        </span>
+                        <h1 class="font-display text-xl sm:text-2xl font-extrabold text-[#0A224E] dark:text-white">
+                            Deskripsi Video: Review Kampus INSTIKI
+                        </h1>
+                        <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">
+                            Ringkasan metadata dan narasi video sebelum masuk ke analisis performa per akun.
+                        </p>
+                    </div>
+                    <button type="button" id="toggleEditMetaBtn" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[#0A224E] dark:text-white hover:border-[#C8102E] hover:text-[#C8102E] transition-colors cursor-pointer">
+                        <i class="fa-solid fa-pen-to-square"></i>
+                        <span>Edit Metadata</span>
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div class="tiktok-col-accent rounded-xl p-4 bg-[#FEF2F2] dark:bg-red-950/30 border border-red-100 dark:border-red-900/40">
+                        <p class="text-[11px] font-bold uppercase tracking-wider text-[#C8102E]">Durasi Video</p>
+                        <p id="meta-display-durasi" class="text-base font-extrabold text-[#0A224E] dark:text-white mt-1">02:30 menit</p>
+                    </div>
+                    <div class="tiktok-col-accent rounded-xl p-4 bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
+                        <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Tema Video</p>
+                        <p id="meta-display-tema" class="text-base font-extrabold text-[#0A224E] dark:text-white mt-1">Ulasan Kampus</p>
+                    </div>
+                    <div class="tiktok-col-accent rounded-xl p-4 bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
+                        <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Jenis Video</p>
+                        <p id="meta-display-jenis" class="text-base font-extrabold text-[#0A224E] dark:text-white mt-1">Edukasi, Komedi</p>
+                    </div>
+                    <div class="tiktok-col-accent rounded-xl p-4 bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
+                        <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Target Audiens</p>
+                        <p id="meta-display-target" class="text-xs sm:text-sm font-bold text-[#0A224E] dark:text-white mt-1 leading-snug">Pelajar, mahasiswa, dan masyarakat yang ingin mengetahui kampus INSTIKI</p>
+                    </div>
+                </div>
+
+                <div class="tiktok-col-accent rounded-2xl p-5 sm:p-6 bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
+                    <h2 class="text-xs font-extrabold uppercase tracking-wider text-[#C8102E] mb-2">Deskripsi Video</h2>
+                    <p id="meta-display-deskripsi" class="text-sm sm:text-base text-slate-700 dark:text-slate-200 leading-relaxed">
+                        Memperlihatkan berbagai fasilitas dan lingkungan yang ada di kampus. Dari video tersebut, kita bisa mengetahui tempat-tempat yang tersedia, seperti ruang kelas, perpustakaan, tempat parkir, dan fasilitas lainnya. Menurut saya, fasilitas kampus yang cukup lengkap dapat membantu mahasiswa dalam menjalankan kegiatan perkuliahan dengan nyaman. Video ini juga memberikan gambaran kepada mahasiswa baru agar lebih mengenal lingkungan kampus dan mengetahui tempat-tempat yang bisa digunakan untuk menunjang kegiatan belajar.
+                    </p>
+                </div>
+
+                <!-- Panel Edit Metadata -->
+                <div id="editMetaPanel" class="hidden rounded-2xl p-5 bg-[#FEF2F2]/70 dark:bg-slate-800 border border-red-200 dark:border-slate-700 space-y-4">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-sm font-bold text-[#0A224E] dark:text-white">Edit Metadata Video</h3>
+                        <button type="button" id="closeMetaPanelBtn" class="text-slate-400 hover:text-[#C8102E] cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                        <div>
+                            <label for="meta-input-durasi" class="block font-bold text-slate-600 dark:text-slate-300 mb-1">Durasi Video</label>
+                            <input id="meta-input-durasi" type="text" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-600 focus:outline-none focus:border-[#C8102E]">
+                        </div>
+                        <div>
+                            <label for="meta-input-tema" class="block font-bold text-slate-600 dark:text-slate-300 mb-1">Tema Video</label>
+                            <input id="meta-input-tema" type="text" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-600 focus:outline-none focus:border-[#C8102E]">
+                        </div>
+                        <div>
+                            <label for="meta-input-jenis" class="block font-bold text-slate-600 dark:text-slate-300 mb-1">Jenis Video</label>
+                            <input id="meta-input-jenis" type="text" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-600 focus:outline-none focus:border-[#C8102E]">
+                        </div>
+                        <div class="sm:col-span-3">
+                            <label for="meta-input-target" class="block font-bold text-slate-600 dark:text-slate-300 mb-1">Target Audiens</label>
+                            <input id="meta-input-target" type="text" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-600 focus:outline-none focus:border-[#C8102E]">
+                        </div>
+                        <div class="sm:col-span-3">
+                            <label for="meta-input-deskripsi" class="block font-bold text-slate-600 dark:text-slate-300 mb-1">Deskripsi Video</label>
+                            <textarea id="meta-input-deskripsi" rows="4" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-600 focus:outline-none focus:border-[#C8102E]"></textarea>
+                        </div>
+                    </div>
+                    <div class="flex items-center justify-end gap-2">
+                        <button type="button" id="resetMetaBtn" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200 cursor-pointer">Reset Metadata</button>
+                        <button type="button" id="saveMetaBtn" class="px-4 py-2 rounded-xl text-xs font-bold bg-[#C8102E] hover:bg-[#991B1B] text-white cursor-pointer">Simpan</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 2–5: PANEL AKUN DINAMIS -->
+        <div id="accountPanelsContainer"></div>
+
+        <!-- TAB 6: GABUNGAN & PERBANDINGAN -->
+        <section id="panel-gabungan" class="section-panel space-y-6">
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="tiktok-col-accent bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 border-t-4 border-t-[#C8102E] shadow-sm">
+                    <p class="text-xs font-bold uppercase text-slate-500 dark:text-slate-400">Total View</p>
+                    <p id="gab-kpi-view" class="text-3xl font-extrabold text-[#0A224E] dark:text-white mt-1.5">655</p>
+                </div>
+                <div class="tiktok-col-accent bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm">
+                    <p class="text-xs font-bold uppercase text-slate-500 dark:text-slate-400">Total Interaksi</p>
+                    <p id="gab-kpi-interaksi" class="text-3xl font-extrabold text-[#0A224E] dark:text-white mt-1.5">55</p>
+                </div>
+                <div class="tiktok-col-accent bg-[#FEF2F2] dark:bg-red-950/30 rounded-2xl p-5 border border-red-200 dark:border-red-900/40 shadow-sm">
+                    <p class="text-xs font-bold uppercase text-[#C8102E]">Rata-rata ER%</p>
+                    <p id="gab-kpi-er" class="text-3xl font-extrabold text-[#991B1B] dark:text-red-300 mt-1.5">8.40%</p>
+                </div>
+                <div class="tiktok-col-accent bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm">
+                    <p class="text-xs font-bold uppercase text-slate-500 dark:text-slate-400">Total Share &amp; Save</p>
+                    <p id="gab-kpi-sharesave" class="text-3xl font-extrabold text-[#0A224E] dark:text-white mt-1.5">22</p>
+                    <p id="gab-kpi-sharesave-sub" class="text-[11px] text-slate-500 mt-0.5">20 share • 2 save</p>
+                </div>
+            </div>
+
+            <!-- Grafik Perbandingan Batang -->
+            <div class="tiktok-col-accent bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm">
+                <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+                    <div>
+                        <h3 class="font-display text-lg font-bold text-[#0A224E] dark:text-white">Grafik Perbandingan 4 Akun</h3>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">Davin, Diah, Gus Deva, dan Priska</p>
+                    </div>
+                    <div class="inline-flex bg-slate-100 dark:bg-slate-800 p-1 rounded-xl border border-slate-200 dark:border-slate-700">
+                        <button type="button" id="toggleCompareViewBtn" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-white dark:bg-slate-700 text-[#C8102E] dark:text-white shadow-sm cursor-pointer">View</button>
+                        <button type="button" id="toggleCompareInteraksiBtn" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 cursor-pointer">Interaksi</button>
+                    </div>
+                </div>
+                <div class="relative h-72 w-full">
+                    <canvas id="compareBarChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Ringkasan Rata-Rata Sentimen Komentar Gabungan -->
+            <div class="tiktok-col-accent bg-white dark:bg-slate-900 rounded-2xl p-6 border border-red-200/80 dark:border-slate-800 shadow-sm space-y-4">
+                <div class="flex flex-wrap items-start justify-between gap-3">
+                    <div>
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#FEF2F2] text-[#C8102E] border border-red-200 mb-1.5">
+                            <i class="fa-solid fa-face-smile"></i> Rata-Rata Sentimen Komentar
+                        </span>
+                        <h3 class="font-display text-lg font-bold text-[#0A224E] dark:text-white">Arah Sentimen Komentar Gabungan (4 Akun)</h3>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Menghitung kecenderungan komentar positif, netral atau bertanya, dan negatif dari seluruh komentar tercatat.</p>
+                    </div>
+                    <span id="gab-sentiment-verdict" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-[#FEF2F2] text-[#C8102E] border border-red-200 dark:bg-red-950/40 dark:text-red-300 dark:border-red-800">
+                        Rata-Rata: Positif
+                    </span>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+                    <div class="rounded-xl p-4 bg-[#FEF2F2] dark:bg-red-950/30 border border-red-200/80 dark:border-red-900/40">
+                        <p class="text-[11px] font-bold uppercase tracking-wider text-[#C8102E]">Komentar Positif</p>
+                        <p id="gab-sent-pos" class="text-2xl font-extrabold text-[#0A224E] dark:text-white mt-1">0%</p>
+                        <p id="gab-sent-pos-sub" class="text-[11px] text-slate-600 dark:text-slate-300 mt-0.5">0 komentar (minat, ajakan &amp; apresiasi)</p>
+                    </div>
+                    <div class="rounded-xl p-4 bg-white dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
+                        <p class="text-[11px] font-bold uppercase tracking-wider text-[#0A224E] dark:text-slate-200">Netral / Pertanyaan</p>
+                        <p id="gab-sent-neu" class="text-2xl font-extrabold text-[#0A224E] dark:text-white mt-1">0%</p>
+                        <p id="gab-sent-neu-sub" class="text-[11px] text-slate-600 dark:text-slate-300 mt-0.5">0 komentar (tanya info &amp; umum)</p>
+                    </div>
+                    <div class="rounded-xl p-4 bg-[#FEF2F2]/60 dark:bg-red-950/20 border border-red-200/70 dark:border-red-900/40">
+                        <p class="text-[11px] font-bold uppercase tracking-wider text-[#991B1B] dark:text-red-300">Komentar Negatif</p>
+                        <p id="gab-sent-neg" class="text-2xl font-extrabold text-[#991B1B] dark:text-red-300 mt-1">0%</p>
+                        <p id="gab-sent-neg-sub" class="text-[11px] text-slate-600 dark:text-slate-300 mt-0.5">0 komentar (kritik &amp; keluhan)</p>
+                    </div>
+                </div>
+
+                <div class="w-full h-3 rounded-full overflow-hidden bg-slate-200 dark:bg-slate-800 flex">
+                    <div id="gab-sent-bar-pos" class="h-full bg-[#C8102E] transition-all duration-300" style="width:0%"></div>
+                    <div id="gab-sent-bar-neu" class="h-full bg-[#0A224E] transition-all duration-300" style="width:0%"></div>
+                    <div id="gab-sent-bar-neg" class="h-full bg-[#64748B] transition-all duration-300" style="width:0%"></div>
+                </div>
+
+                <p id="gab-sentiment-note" class="text-xs sm:text-sm text-slate-700 dark:text-slate-200 leading-relaxed"></p>
+            </div>
+
+            <!-- Tabel Donat Proporsi 4 Akun (View, Like, Komen, Share) -->
+            <div class="tiktok-col-accent bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm space-y-5">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                        <h3 class="font-display text-lg font-bold text-[#0A224E] dark:text-white">Tabel Donat Proporsi 4 Akun</h3>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">Distribusi View, Like, Komen, dan Share</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-3 text-xs font-semibold">
+                        <span class="inline-flex items-center gap-1.5 text-[#C8102E]"><span class="w-2.5 h-2.5 rounded-full bg-[#C8102E]"></span>Davin</span>
+                        <span class="inline-flex items-center gap-1.5 text-[#0A224E] dark:text-blue-300"><span class="w-2.5 h-2.5 rounded-full bg-[#0A224E]"></span>Diah</span>
+                        <span class="inline-flex items-center gap-1.5 text-[#D97706]"><span class="w-2.5 h-2.5 rounded-full bg-[#F59E0B]"></span>Gus Deva</span>
+                        <span class="inline-flex items-center gap-1.5 text-[#64748B]"><span class="w-2.5 h-2.5 rounded-full bg-[#64748B]"></span>Priska</span>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-5">
+                    <!-- Donat View -->
+                    <div class="tiktok-col-accent rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 p-4 flex flex-col">
+                        <div class="flex items-center justify-between mb-3">
+                            <h4 class="text-sm font-bold text-[#0A224E] dark:text-white">View</h4>
+                            <span id="donut-total-view" class="text-xs font-semibold text-slate-500">Total 655</span>
+                        </div>
+                        <div class="relative h-44 w-full flex items-center justify-center mb-3">
+                            <canvas id="donutViewChart"></canvas>
+                            <div id="donut-fallback-view" class="hidden w-32 h-32 rounded-full items-center justify-center">
+                                <div class="w-20 h-20 rounded-full bg-slate-50 dark:bg-slate-800"></div>
+                            </div>
+                            <div class="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
+                                <span id="donut-top-label-view" class="text-[10px] uppercase text-slate-400">Davin</span>
+                                <span id="donut-center-view" class="text-sm font-extrabold text-[#0A224E] dark:text-white">85.3%</span>
+                            </div>
+                        </div>
+                        <table class="w-full text-left border-collapse text-xs mt-auto">
+                            <thead><tr class="border-b border-slate-200 dark:border-slate-700 text-[10px] uppercase text-slate-400"><th class="py-1.5">Akun</th><th class="py-1.5 text-right">Nilai</th><th class="py-1.5 text-right">%</th></tr></thead>
+                            <tbody id="donut-table-view" class="divide-y divide-slate-200/70 dark:divide-slate-700/70"></tbody>
+                        </table>
+                    </div>
+
+                    <!-- Donat Like -->
+                    <div class="tiktok-col-accent rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 p-4 flex flex-col">
+                        <div class="flex items-center justify-between mb-3">
+                            <h4 class="text-sm font-bold text-[#0A224E] dark:text-white">Like</h4>
+                            <span id="donut-total-like" class="text-xs font-semibold text-slate-500">Total 22</span>
+                        </div>
+                        <div class="relative h-44 w-full flex items-center justify-center mb-3">
+                            <canvas id="donutLikeChart"></canvas>
+                            <div id="donut-fallback-like" class="hidden w-32 h-32 rounded-full items-center justify-center">
+                                <div class="w-20 h-20 rounded-full bg-slate-50 dark:bg-slate-800"></div>
+                            </div>
+                            <div class="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
+                                <span id="donut-top-label-like" class="text-[10px] uppercase text-slate-400">Davin</span>
+                                <span id="donut-center-like" class="text-sm font-extrabold text-[#0A224E] dark:text-white">81.8%</span>
+                            </div>
+                        </div>
+                        <table class="w-full text-left border-collapse text-xs mt-auto">
+                            <thead><tr class="border-b border-slate-200 dark:border-slate-700 text-[10px] uppercase text-slate-400"><th class="py-1.5">Akun</th><th class="py-1.5 text-right">Nilai</th><th class="py-1.5 text-right">%</th></tr></thead>
+                            <tbody id="donut-table-like" class="divide-y divide-slate-200/70 dark:divide-slate-700/70"></tbody>
+                        </table>
+                    </div>
+
+                    <!-- Donat Komen -->
+                    <div class="tiktok-col-accent rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 p-4 flex flex-col">
+                        <div class="flex items-center justify-between mb-3">
+                            <h4 class="text-sm font-bold text-[#0A224E] dark:text-white">Komen</h4>
+                            <span id="donut-total-komen" class="text-xs font-semibold text-slate-500">Total 11</span>
+                        </div>
+                        <div class="relative h-44 w-full flex items-center justify-center mb-3">
+                            <canvas id="donutKomenChart"></canvas>
+                            <div id="donut-fallback-komen" class="hidden w-32 h-32 rounded-full items-center justify-center">
+                                <div class="w-20 h-20 rounded-full bg-slate-50 dark:bg-slate-800"></div>
+                            </div>
+                            <div class="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
+                                <span id="donut-top-label-komen" class="text-[10px] uppercase text-slate-400">Davin</span>
+                                <span id="donut-center-komen" class="text-sm font-extrabold text-[#0A224E] dark:text-white">90.9%</span>
+                            </div>
+                        </div>
+                        <table class="w-full text-left border-collapse text-xs mt-auto">
+                            <thead><tr class="border-b border-slate-200 dark:border-slate-700 text-[10px] uppercase text-slate-400"><th class="py-1.5">Akun</th><th class="py-1.5 text-right">Nilai</th><th class="py-1.5 text-right">%</th></tr></thead>
+                            <tbody id="donut-table-komen" class="divide-y divide-slate-200/70 dark:divide-slate-700/70"></tbody>
+                        </table>
+                    </div>
+
+                    <!-- Donat Share -->
+                    <div class="tiktok-col-accent rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 p-4 flex flex-col">
+                        <div class="flex items-center justify-between mb-3">
+                            <h4 class="text-sm font-bold text-[#0A224E] dark:text-white">Share</h4>
+                            <span id="donut-total-share" class="text-xs font-semibold text-slate-500">Total 20</span>
+                        </div>
+                        <div class="relative h-44 w-full flex items-center justify-center mb-3">
+                            <canvas id="donutShareChart"></canvas>
+                            <div id="donut-fallback-share" class="hidden w-32 h-32 rounded-full items-center justify-center">
+                                <div class="w-20 h-20 rounded-full bg-slate-50 dark:bg-slate-800"></div>
+                            </div>
+                            <div class="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
+                                <span id="donut-top-label-share" class="text-[10px] uppercase text-slate-400">Davin</span>
+                                <span id="donut-center-share" class="text-sm font-extrabold text-[#0A224E] dark:text-white">100.0%</span>
+                            </div>
+                        </div>
+                        <table class="w-full text-left border-collapse text-xs mt-auto">
+                            <thead><tr class="border-b border-slate-200 dark:border-slate-700 text-[10px] uppercase text-slate-400"><th class="py-1.5">Akun</th><th class="py-1.5 text-right">Nilai</th><th class="py-1.5 text-right">%</th></tr></thead>
+                            <tbody id="donut-table-share" class="divide-y divide-slate-200/70 dark:divide-slate-700/70"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tabel Perbandingan Lengkap -->
+            <div class="tiktok-col-accent bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+                <div class="p-5 sm:p-6 border-b border-slate-200 dark:border-slate-800">
+                    <h3 class="font-display text-lg font-bold text-[#0A224E] dark:text-white">Tabel Perbandingan Lengkap</h3>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse text-sm">
+                        <thead>
+                            <tr class="bg-slate-50 dark:bg-slate-800/80 text-xs font-bold uppercase text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-700">
+                                <th class="px-5 py-3.5">Akun</th>
+                                <th class="px-4 py-3.5 text-right">View</th>
+                                <th class="px-4 py-3.5 text-right">Like</th>
+                                <th class="px-4 py-3.5 text-right">Komen</th>
+                                <th class="px-4 py-3.5 text-right">Share</th>
+                                <th class="px-4 py-3.5 text-right">Save</th>
+                                <th class="px-4 py-3.5 text-right">Total Interaksi</th>
+                                <th class="px-4 py-3.5 text-right">Rata-Rata Komen</th>
+                                <th class="px-5 py-3.5 text-right text-[#C8102E]">ER%</th>
+                            </tr>
+                        </thead>
+                        <tbody id="compareTableBody" class="divide-y divide-slate-200 dark:divide-slate-800"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <div id="toastContainer" class="fixed bottom-5 right-5 z-[70] flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Modal Pengaturan Branding (Edit Judul & Ganti Logo Mandiri) -->
+    <div id="brandingModal" class="fixed inset-0 z-[80] hidden items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto border-t-4 border-t-[#C8102E]">
+            <div class="sticky top-0 z-10 bg-white dark:bg-slate-900 px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+                <div>
+                    <h2 class="font-display text-lg font-extrabold text-[#0A224E] dark:text-white flex items-center gap-2">
+                        <i class="fa-solid fa-palette text-[#C8102E]"></i>
+                        Atur Judul &amp; Logo Dasbor
+                    </h2>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">Sesuaikan identitas dasbor dan unggah logo tanpa pecah (tersimpan otomatis)</p>
+                </div>
+                <button type="button" id="closeBrandingBtn" class="p-2 rounded-xl text-slate-400 hover:text-[#C8102E] hover:bg-red-50 dark:hover:bg-slate-800 cursor-pointer" aria-label="Tutup modal">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <div class="p-6 space-y-6">
+                <!-- Bagian 1: Edit Judul & Subjudul -->
+                <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 p-4 sm:p-5 space-y-3.5">
+                    <div class="flex items-center gap-2">
+                        <span class="w-5 h-5 rounded-full bg-[#C8102E] text-white text-[11px] font-bold inline-flex items-center justify-center">1</span>
+                        <h3 class="text-xs font-extrabold uppercase tracking-wider text-[#0E224A] dark:text-white">Judul &amp; Label Header</h3>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+                        <div>
+                            <label for="brand-input-title" class="block font-bold text-slate-600 dark:text-slate-300 mb-1.5">Judul Dasbor</label>
+                            <input id="brand-input-title" type="text" placeholder="Review Kampus INSTIKI" class="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-600 text-sm font-semibold focus:outline-none focus:border-[#C8102E] focus:ring-2 focus:ring-[#C8102E]/15">
+                        </div>
+                        <div>
+                            <label for="brand-input-subtitle" class="block font-bold text-slate-600 dark:text-slate-300 mb-1.5">Subjudul / Label</label>
+                            <input id="brand-input-subtitle" type="text" placeholder="Analisis TikTok" class="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-600 text-sm font-semibold focus:outline-none focus:border-[#C8102E] focus:ring-2 focus:ring-[#C8102E]/15">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Bagian 2: Ganti Logo Mandiri -->
+                <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 p-4 sm:p-5 space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                            <span class="w-5 h-5 rounded-full bg-[#C8102E] text-white text-[11px] font-bold inline-flex items-center justify-center">2</span>
+                            <h3 class="text-xs font-extrabold uppercase tracking-wider text-[#0E224A] dark:text-white">Ganti Logo (Tanpa Pecah)</h3>
+                        </div>
+                        <button type="button" id="resetLogoOnlyBtn" class="text-xs font-semibold text-[#C8102E] hover:underline cursor-pointer">
+                            Reset Logo ke Default INSTIKI
+                        </button>
+                    </div>
+
+                    <!-- Mode Tab Logo -->
+                    <div class="grid grid-cols-3 bg-slate-200/70 dark:bg-slate-800 p-1 rounded-xl border border-slate-200 dark:border-slate-700 text-xs gap-1">
+                        <button type="button" data-logo-mode="upload" class="logo-mode-btn py-2 px-2 rounded-lg font-bold bg-white dark:bg-slate-700 text-[#C8102E] dark:text-white shadow-sm cursor-pointer text-center">Upload File</button>
+                        <button type="button" data-logo-mode="url" class="logo-mode-btn py-2 px-2 rounded-lg font-semibold text-slate-600 dark:text-slate-300 cursor-pointer text-center">URL Gambar/SVG</button>
+                        <button type="button" data-logo-mode="svg" class="logo-mode-btn py-2 px-2 rounded-lg font-semibold text-slate-600 dark:text-slate-300 cursor-pointer text-center">Paste SVG Mentah</button>
+                    </div>
+
+                    <!-- Mode Upload File & Drag-and-Drop -->
+                    <div id="logoMode-upload" class="logo-mode-panel">
+                        <label id="logoDropZone" for="logoFileInput" class="flex flex-col items-center justify-center gap-1.5 p-5 rounded-xl border-2 border-dashed border-slate-300 dark:border-slate-600 hover:border-[#C8102E] bg-white dark:bg-slate-900/60 cursor-pointer transition-colors text-center">
+                            <i class="fa-solid fa-cloud-arrow-up text-2xl text-[#C8102E]"></i>
+                            <span class="text-xs font-bold text-[#0A224E] dark:text-white">Klik untuk pilih file atau tarik &amp; lepas ke sini</span>
+                            <span class="text-[11px] text-slate-500 dark:text-slate-400">Mendukung PNG, JPG, SVG, WebP (maks. 2 MB)</span>
+                            <input id="logoFileInput" type="file" accept=".png,.jpg,.jpeg,.svg,.webp,image/*" class="hidden">
+                        </label>
+                    </div>
+
+                    <!-- Mode URL -->
+                    <div id="logoMode-url" class="logo-mode-panel hidden space-y-2">
+                        <label for="logoUrlInput" class="block text-xs font-bold text-slate-600 dark:text-slate-300">URL Gambar / SVG</label>
+                        <div class="flex flex-col sm:flex-row gap-2">
+                            <input id="logoUrlInput" type="url" placeholder="https://example.com/logo-instiki.svg" class="flex-1 px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-600 text-xs focus:outline-none focus:border-[#C8102E]">
+                            <button type="button" id="applyLogoUrlBtn" class="px-4 py-2.5 rounded-xl text-xs font-bold bg-[#0A224E] text-white hover:bg-slate-800 cursor-pointer shrink-0">Terapkan</button>
+                        </div>
+                    </div>
+
+                    <!-- Mode Paste SVG Mentah -->
+                    <div id="logoMode-svg" class="logo-mode-panel hidden space-y-2">
+                        <label for="logoSvgInput" class="block text-xs font-bold text-slate-600 dark:text-slate-300">Kode SVG Mentah (&lt;svg&gt;...&lt;/svg&gt;)</label>
+                        <textarea id="logoSvgInput" rows="3" placeholder='<svg viewBox="0 0 200 60" xmlns="http://www.w3.org/2000/svg">...</svg>' class="w-full px-3.5 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-600 font-mono text-[11px] focus:outline-none focus:border-[#C8102E]"></textarea>
+                        <div class="flex justify-end">
+                            <button type="button" id="applyLogoSvgBtn" class="px-4 py-2 rounded-xl text-xs font-bold bg-[#0A224E] text-white hover:bg-slate-800 cursor-pointer">Terapkan SVG</button>
+                        </div>
+                    </div>
+
+                    <!-- Pratinjau Logo (Live Preview) -->
+                    <div class="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 p-3.5">
+                        <div class="flex items-center justify-between gap-2 mb-2">
+                            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Pratinjau Logo</span>
+                            <span id="logoPreviewMeta" class="text-[11px] text-slate-500 truncate max-w-[65%]">Default INSTIKI (SVG Vektor)</span>
+                        </div>
+                        <div id="logoPreviewBox" class="h-14 flex items-center justify-center overflow-hidden rounded-lg bg-slate-50 dark:bg-slate-900 px-4"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="px-6 py-4 border-t border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 bg-slate-50/70 dark:bg-slate-900/70">
+                <button type="button" id="resetAllBrandingBtn" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200 hover:border-[#C8102E] hover:text-[#C8102E] cursor-pointer">
+                    Reset Semua Branding
+                </button>
+                <div class="flex items-center gap-2">
+                    <button type="button" id="cancelBrandingBtn" class="px-4 py-2 rounded-xl text-xs font-semibold bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200 cursor-pointer">Batal</button>
+                    <button type="button" id="saveBrandingBtn" class="px-5 py-2 rounded-xl text-xs font-bold bg-[#C8102E] hover:bg-[#991B1B] text-white cursor-pointer">Simpan Branding</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const STORAGE_KEY = 'instiki_tiktok_dashboard_v1';
+
+        const DEFAULT_BRANDING = {
+            title: 'Review Kampus INSTIKI',
+            subtitle: 'Analisis TikTok',
+            logoType: 'default', // 'default' | 'dataurl' | 'url' | 'svg'
+            logoValue: '',
+            logoLabel: 'Default INSTIKI (SVG Vektor)'
+        };
+
+        const ACCOUNTS = [
+            { key: 'davin', name: 'Davin', color: '#C8102E' },
+            { key: 'diah', name: 'Diah', color: '#0A224E' },
+            { key: 'gusdeva', name: 'Gus Deva', color: '#F59E0B' },
+            { key: 'priska', name: 'Priska', color: '#64748B' }
+        ];
+
+        const DEFAULT_DATA = {
+            davin: { view: 559, like: 18, komen: 10, share: 20, save: 2 },
+            diah: { view: 82, like: 3, komen: 0, share: 0, save: 0 },
+            gusdeva: { view: 11, like: 1, komen: 1, share: 0, save: 0 },
+            priska: { view: 3, like: 0, komen: 0, share: 0, save: 0 }
+        };
+
+        const DEFAULT_META = {
+            durasi: '02:30 menit',
+            tema: 'Ulasan Kampus',
+            jenis: 'Edukasi, Komedi',
+            target: 'Pelajar, mahasiswa, dan masyarakat yang ingin mengetahui kampus INSTIKI',
+            deskripsi: 'Memperlihatkan berbagai fasilitas dan lingkungan yang ada di kampus. Dari video tersebut, kita bisa mengetahui tempat-tempat yang tersedia, seperti ruang kelas, perpustakaan, tempat parkir, dan fasilitas lainnya. Menurut saya, fasilitas kampus yang cukup lengkap dapat membantu mahasiswa dalam menjalankan kegiatan perkuliahan dengan nyaman. Video ini juga memberikan gambaran kepada mahasiswa baru agar lebih mengenal lingkungan kampus dan mengetahui tempat-tempat yang bisa digunakan untuk menunjang kegiatan belajar.'
+        };
+
+        const DEFAULT_COMMENTS = {
+            davin: [
+                { id: 'c-davin-1', text: 'wih ini kah kampus instiki pengen join ke sana deh', category: 'Minat & Ajakan', tag: 'Minat Join' },
+                { id: 'c-davin-2', text: 'ih jadi pengen ngampuss', category: 'Minat & Ajakan', tag: 'Minat Join' },
+                { id: 'c-davin-3', text: 'Ada apa aja diinstiki kak', category: 'Pertanyaan Informasi', tag: 'Tanya Fasilitas' },
+                { id: 'c-davin-4', text: 'dimana lokasinya tu kak?', category: 'Pertanyaan Informasi', tag: 'Tanya Lokasi' },
+                { id: 'c-davin-5', text: 'wah keren kampusnya', category: 'Apresiasi & Dukungan', tag: 'Apresiasi' },
+                { id: 'c-davin-6', text: 'instiki jaya', category: 'Apresiasi & Dukungan', tag: 'Dukungan Brand' },
+                { id: 'c-davin-7', text: 'bagus bgtt', category: 'Apresiasi & Dukungan', tag: 'Apresiasi' },
+                { id: 'c-davin-8', text: 'aku cinta instiki', category: 'Apresiasi & Dukungan', tag: 'Dukungan Brand' },
+                { id: 'c-davin-9', text: 'yuk ges join instiki', category: 'Minat & Ajakan', tag: 'Ajakan Join' }
+            ],
+            diah: [],
+            gusdeva: [],
+            priska: []
+        };
+
+        const COMMENT_CATEGORIES = [
+            {
+                key: 'Minat & Ajakan',
+                title: 'Minat Bergabung & Ajakan',
+                desc: 'Ketertarikan untuk kuliah atau ajakan bergabung ke kampus INSTIKI.',
+                cardClass: 'bg-[#FEF2F2] dark:bg-red-950/30 border-red-200/80 dark:border-red-900/40',
+                labelClass: 'text-[#C8102E]',
+                badgeClass: 'bg-[#FEF2F2] text-[#C8102E] border-red-200 dark:bg-red-950/50 dark:text-red-300 dark:border-red-800'
+            },
+            {
+                key: 'Apresiasi & Dukungan',
+                title: 'Apresiasi Kampus & Brand',
+                desc: 'Pujian terhadap fasilitas, kualitas video, dan dukungan untuk INSTIKI.',
+                cardClass: 'bg-white dark:bg-slate-800/70 border-red-100 dark:border-slate-700',
+                labelClass: 'text-[#C8102E]',
+                badgeClass: 'bg-[#FEF2F2]/60 text-[#0A224E] border-red-200 dark:bg-slate-800 dark:text-red-200 dark:border-slate-700'
+            },
+            {
+                key: 'Pertanyaan Informasi',
+                title: 'Pertanyaan Informasi',
+                desc: 'Audiens menanyakan lokasi, jurusan, fasilitas, atau info pendaftaran.',
+                cardClass: 'bg-[#FEF2F2]/70 dark:bg-red-950/20 border-red-200/70 dark:border-red-900/40',
+                labelClass: 'text-[#991B1B] dark:text-red-300',
+                badgeClass: 'bg-white text-[#991B1B] border-red-300 dark:bg-slate-800 dark:text-red-300 dark:border-red-700'
+            },
+            {
+                key: 'Saran & Lainnya',
+                title: 'Saran & Respons Lainnya',
+                desc: 'Masukan konten, tanggapan santai, atau komentar umum lainnya.',
+                cardClass: 'bg-slate-50 dark:bg-slate-800/50 border-slate-200 dark:border-slate-700',
+                labelClass: 'text-slate-600 dark:text-slate-300',
+                badgeClass: 'bg-slate-100 text-slate-700 border-slate-300 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-600'
+            }
+        ];
+
+        function calcStats(d) {
+            const view = Math.max(0, Number(d?.view || 0));
+            const like = Math.max(0, Number(d?.like || 0));
+            const komen = Math.max(0, Number(d?.komen || 0));
+            const share = Math.max(0, Number(d?.share || 0));
+            const save = Math.max(0, Number(d?.save || 0));
+            const interaksi = like + komen + share + save;
+            const er = view > 0 ? (interaksi / view) * 100 : 0;
+            return { view, like, komen, share, save, interaksi, er };
+        }
+
+        let appState = JSON.parse(JSON.stringify(DEFAULT_DATA));
+        let appMeta = { ...DEFAULT_META };
+        let appBranding = { ...DEFAULT_BRANDING };
+        let draftBranding = { ...DEFAULT_BRANDING };
+        let appComments = JSON.parse(JSON.stringify(DEFAULT_COMMENTS));
+        let activeSection = 'desc';
+        let compareMode = 'view';
+        const chartsMap = {};
+        let defaultLogoSvgMarkup = '';
+
+        function updateCompareToggleUI() {
+            const viewBtn = document.getElementById('toggleCompareViewBtn');
+            const intBtn = document.getElementById('toggleCompareInteraksiBtn');
+            if (!viewBtn || !intBtn) return;
+
+            const activeCls = 'px-3.5 py-1.5 rounded-lg text-xs font-bold bg-white dark:bg-slate-700 text-[#C8102E] dark:text-white shadow-sm cursor-pointer transition-all';
+            const inactiveCls = 'px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-[#0A224E] dark:hover:text-white cursor-pointer transition-all';
+
+            if (compareMode === 'view') {
+                viewBtn.className = activeCls;
+                intBtn.className = inactiveCls;
+            } else {
+                intBtn.className = activeCls;
+                viewBtn.className = inactiveCls;
+            }
+        }
+
+        function saveToStorage() {
+            const payload = JSON.stringify({
+                state: appState,
+                meta: appMeta,
+                branding: appBranding,
+                comments: appComments
+            });
+            let savedLocal = false;
+            try {
+                localStorage.setItem(STORAGE_KEY, payload);
+                savedLocal = true;
+            } catch (err) {
+                savedLocal = false;
+            }
+            try {
+                window.name = JSON.stringify({
+                    ...(window.name && window.name.startsWith('{') ? JSON.parse(window.name) : {}),
+                    [STORAGE_KEY]: payload
+                });
+            } catch (err) {
+                try { window.name = payload; } catch (e) {}
+            }
+            if (!savedLocal) {
+                showToast('Disimpan di sesi browser (localStorage dibatasi).');
+            }
+        }
+
+        function loadFromStorage() {
+            let raw = null;
+            try {
+                raw = localStorage.getItem(STORAGE_KEY);
+            } catch (err) {
+                raw = null;
+            }
+            if (!raw && window.name) {
+                try {
+                    if (window.name.startsWith('{')) {
+                        const wn = JSON.parse(window.name);
+                        if (wn && wn[STORAGE_KEY]) raw = wn[STORAGE_KEY];
+                    }
+                } catch (err) {
+                    raw = null;
+                }
+            }
+            if (!raw) return;
+            try {
+                const parsed = JSON.parse(raw);
+                if (parsed.state) {
+                    ACCOUNTS.forEach(a => {
+                        if (parsed.state[a.key]) {
+                            appState[a.key] = { ...DEFAULT_DATA[a.key], ...parsed.state[a.key] };
+                        }
+                    });
+                }
+                if (parsed.meta) appMeta = { ...DEFAULT_META, ...parsed.meta };
+                if (parsed.branding) appBranding = { ...DEFAULT_BRANDING, ...parsed.branding };
+                if (parsed.comments) {
+                    ACCOUNTS.forEach(a => {
+                        if (Array.isArray(parsed.comments[a.key])) {
+                            appComments[a.key] = parsed.comments[a.key];
+                        }
+                    });
+                }
+            } catch (err) {
+                // Abaikan jika JSON rusak
+            }
+        }
+
+        function escapeHtml(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function classifyCommentHeuristic(text) {
+            const lower = text.toLowerCase();
+            if (/jelek|buruk|mengecewakan|parah|bohong|hoax|gak jelas|ga jelas|ancur|hancur|mahal|sampah|benci|zonk|kecewa|susah/.test(lower)) {
+                return { category: 'Saran & Lainnya', polarity: 'negatif', tag: 'Keluhan / Negatif' };
+            }
+            if (/\?|dimana|di mana|berapa|kapan|apa aja|apa saja|gimana|bagaimana|syarat|cara daftar|jurusan|prodi|biaya/.test(lower)) {
+                const tag = /lokasi|dimana|di mana/.test(lower) ? 'Tanya Lokasi' : /fasilitas|apa aja|apa saja/.test(lower) ? 'Tanya Fasilitas' : 'Pertanyaan';
+                return { category: 'Pertanyaan Informasi', polarity: 'netral', tag };
+            }
+            if (/join|gabung|daftar|pengen|ingin|mau kuliah|ngampus|yuk|ayo|gas|otw|kuliah di/.test(lower)) {
+                const tag = /yuk|ayo|gas/.test(lower) ? 'Ajakan Join' : 'Minat Join';
+                return { category: 'Minat & Ajakan', polarity: 'positif', tag };
+            }
+            if (/keren|bagus|mantap|jaya|cinta|love|suka|kece|aesthetic|lengkap|nyaman|top|hebat|semangat|terbaik/.test(lower)) {
+                const tag = /instiki|jaya|cinta|love/.test(lower) ? 'Dukungan Brand' : 'Apresiasi';
+                return { category: 'Apresiasi & Dukungan', polarity: 'positif', tag };
+            }
+            return { category: 'Saran & Lainnya', polarity: 'netral', tag: 'Komentar Umum' };
+        }
+
+        function getCommentPolarity(item) {
+            if (item?.polarity === 'positif' || item?.polarity === 'negatif' || item?.polarity === 'netral') {
+                return item.polarity;
+            }
+            if (item?.category === 'Minat & Ajakan' || item?.category === 'Apresiasi & Dukungan') {
+                return 'positif';
+            }
+            if (item?.category === 'Pertanyaan Informasi') {
+                return 'netral';
+            }
+            return classifyCommentHeuristic(item?.text || '').polarity;
+        }
+
+        function calcAccountSentimentSummary(accKey) {
+            const list = appComments[accKey] || [];
+            let pos = 0, neu = 0, neg = 0;
+            list.forEach(item => {
+                const pol = getCommentPolarity(item);
+                if (pol === 'positif') pos++;
+                else if (pol === 'negatif') neg++;
+                else neu++;
+            });
+            const total = list.length;
+            if (total === 0) {
+                return { total: 0, pos: 0, neu: 0, neg: 0, score: 0, label: 'Belum Ada Komen' };
+            }
+            const score = (pos - neg) / total;
+            let label = 'Netral';
+            if (score >= 0.25) label = 'Positif';
+            else if (score <= -0.25) label = 'Negatif';
+            return { total, pos, neu, neg, score, label };
+        }
+
+        async function analyzeCommentsWithAI(accountName, commentLines) {
+            const apiKey = "";
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+            const prompt = `Analisis daftar komentar TikTok untuk video review kampus INSTIKI pada akun ${accountName}.
+Klasifikasikan setiap komentar ke dalam salah satu dari 4 kategori persis berikut:
+1. "Minat & Ajakan" (keinginan kuliah/join, ajakan bergabung ke INSTIKI)
+2. "Apresiasi & Dukungan" (pujian kampus, video bagus, dukungan brand INSTIKI)
+3. "Pertanyaan Informasi" (bertanya lokasi, fasilitas, jurusan, biaya, dll)
+4. "Saran & Lainnya" (saran, kritik, atau komentar umum lainnya)
+
+Berikan juga label singkat 1-2 kata (contoh: "Minat Join", "Ajakan Join", "Apresiasi", "Dukungan Brand", "Tanya Lokasi", "Tanya Fasilitas", "Saran Konten", "Respons Umum").
+
+Daftar komentar:
+${commentLines.map((c, i) => `${i + 1}. ${c}`).join('\n')}`;
+
+            const payload = {
+                contents: [{ parts: [{ text: prompt }] }],
+                generationConfig: {
+                    responseMimeType: "application/json",
+                    responseSchema: {
+                        type: "ARRAY",
+                        items: {
+                            type: "OBJECT",
+                            properties: {
+                                text: { type: "STRING" },
+                                category: {
+                                    type: "STRING",
+                                    enum: ["Minat & Ajakan", "Apresiasi & Dukungan", "Pertanyaan Informasi", "Saran & Lainnya"]
+                                },
+                                tag: { type: "STRING" }
+                            },
+                            required: ["text", "category", "tag"]
+                        }
+                    }
+                }
+            };
+
+            const delays = [1000, 2000, 4000];
+            for (let attempt = 0; attempt <= delays.length; attempt++) {
+                try {
+                    const response = await fetch(apiUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                    const result = await response.json();
+                    const rawText = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+                    if (!rawText) throw new Error('Empty AI response');
+                    const parsed = JSON.parse(rawText);
+                    if (Array.isArray(parsed) && parsed.length > 0) {
+                        return commentLines.map((origText, idx) => {
+                            const item = parsed[idx] || {};
+                            const validCat = COMMENT_CATEGORIES.some(c => c.key === item.category)
+                                ? item.category
+                                : classifyCommentHeuristic(origText).category;
+                            const cleanTag = (item.tag && String(item.tag).trim()) || classifyCommentHeuristic(origText).tag;
+                            return {
+                                id: `c-${Date.now()}-${idx}-${Math.random().toString(36).slice(2, 6)}`,
+                                text: origText,
+                                category: validCat,
+                                tag: cleanTag
+                            };
+                        });
+                    }
+                    throw new Error('Invalid AI array');
+                } catch (err) {
+                    if (attempt < delays.length) {
+                        await new Promise(res => setTimeout(res, delays[attempt]));
+                    } else {
+                        return commentLines.map((origText, idx) => {
+                            const fallback = classifyCommentHeuristic(origText);
+                            return {
+                                id: `c-${Date.now()}-${idx}-${Math.random().toString(36).slice(2, 6)}`,
+                                text: origText,
+                                category: fallback.category,
+                                tag: fallback.tag
+                            };
+                        });
+                    }
+                }
+            }
+        }
+
+        function loadFromStorage() {
+            let raw = null;
+            try {
+                raw = localStorage.getItem(STORAGE_KEY);
+            } catch (err) {
+                raw = null;
+            }
+            if (!raw && window.name) {
+                try {
+                    if (window.name.startsWith('{')) {
+                        const wn = JSON.parse(window.name);
+                        if (wn && wn[STORAGE_KEY]) raw = wn[STORAGE_KEY];
+                    }
+                } catch (err) {
+                    raw = null;
+                }
+            }
+            if (!raw) return;
+            try {
+                const parsed = JSON.parse(raw);
+                if (parsed.state) {
+                    ACCOUNTS.forEach(a => {
+                        if (parsed.state[a.key]) {
+                            appState[a.key] = { ...DEFAULT_DATA[a.key], ...parsed.state[a.key] };
+                        }
+                    });
+                }
+                if (parsed.meta) appMeta = { ...DEFAULT_META, ...parsed.meta };
+                if (parsed.branding) appBranding = { ...DEFAULT_BRANDING, ...parsed.branding };
+            } catch (err) {
+                // Abaikan jika JSON rusak
+            }
+        }
+
+        function sanitizeSvgMarkup(rawSvg) {
+            const parser = new DOMParser();
+            const doc = parser.parseFromString(rawSvg, 'image/svg+xml');
+            const svg = doc.querySelector('svg');
+            if (!svg || doc.querySelector('parsererror')) return null;
+
+            svg.querySelectorAll('script, foreignObject, iframe, object, embed').forEach(node => node.remove());
+            svg.querySelectorAll('*').forEach(el => {
+                [...el.attributes].forEach(attr => {
+                    const name = attr.name.toLowerCase();
+                    if (name.startsWith('on') || (name === 'href' && attr.value.trim().toLowerCase().startsWith('javascript:'))) {
+                        el.removeAttribute(attr.name);
+                    }
+                });
+            });
+
+            svg.setAttribute('shape-rendering', 'geometricPrecision');
+            svg.setAttribute('text-rendering', 'geometricPrecision');
+            svg.classList.add('h-10', 'sm:h-11', 'w-auto', 'max-w-full');
+            return svg.outerHTML;
+        }
+
+        function renderLogoIntoContainer(container, brandingObj, isPreview = false) {
+            if (!container) return;
+            container.innerHTML = '';
+
+            if (brandingObj.logoType === 'svg' && brandingObj.logoValue) {
+                const cleanSvg = sanitizeSvgMarkup(brandingObj.logoValue);
+                if (cleanSvg) {
+                    container.innerHTML = cleanSvg;
+                    return;
+                }
+            }
+
+            if ((brandingObj.logoType === 'dataurl' || brandingObj.logoType === 'url') && brandingObj.logoValue) {
+                const img = document.createElement('img');
+                img.src = brandingObj.logoValue;
+                img.alt = brandingObj.title || 'Logo Dasbor';
+                img.className = isPreview ? 'max-h-12 w-auto object-contain' : 'h-10 sm:h-11 w-auto max-w-[240px] object-contain';
+                img.onerror = () => {
+                    container.innerHTML = defaultLogoSvgMarkup;
+                };
+                container.appendChild(img);
+                return;
+            }
+
+            container.innerHTML = defaultLogoSvgMarkup;
+        }
+
+        function renderBranding() {
+            document.getElementById('dashboardTitle').textContent = appBranding.title || DEFAULT_BRANDING.title;
+            document.getElementById('dashboardSubtitle').textContent = appBranding.subtitle || DEFAULT_BRANDING.subtitle;
+            document.title = `${appBranding.title || DEFAULT_BRANDING.title} | Dashboard Analisis Video TikTok`;
+
+            renderLogoIntoContainer(document.getElementById('brandLogoSlot'), appBranding, false);
+        }
+
+        function setLogoModeTab(mode) {
+            document.querySelectorAll('.logo-mode-btn').forEach(btn => {
+                const active = btn.dataset.logoMode === mode;
+                btn.className = active
+                    ? 'logo-mode-btn py-2 px-2 rounded-lg font-bold bg-white dark:bg-slate-700 text-[#C8102E] dark:text-white shadow-sm cursor-pointer text-center'
+                    : 'logo-mode-btn py-2 px-2 rounded-lg font-semibold text-slate-600 dark:text-slate-300 cursor-pointer text-center';
+            });
+            document.querySelectorAll('.logo-mode-panel').forEach(panel => {
+                panel.classList.toggle('hidden', panel.id !== `logoMode-${mode}`);
+            });
+        }
+
+        function updateBrandingPreview() {
+            renderLogoIntoContainer(document.getElementById('logoPreviewBox'), draftBranding, true);
+            document.getElementById('logoPreviewMeta').textContent = draftBranding.logoLabel || 'Default INSTIKI (SVG Vektor)';
+        }
+
+        function openBrandingModal() {
+            draftBranding = { ...appBranding };
+            document.getElementById('brand-input-title').value = draftBranding.title;
+            document.getElementById('brand-input-subtitle').value = draftBranding.subtitle;
+            document.getElementById('logoUrlInput').value = draftBranding.logoType === 'url' ? draftBranding.logoValue : '';
+            document.getElementById('logoSvgInput').value = draftBranding.logoType === 'svg' ? draftBranding.logoValue : '';
+
+            setLogoModeTab(draftBranding.logoType === 'url' ? 'url' : draftBranding.logoType === 'svg' ? 'svg' : 'upload');
+            updateBrandingPreview();
+
+            const modal = document.getElementById('brandingModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeBrandingModal() {
+            const modal = document.getElementById('brandingModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function handleLogoFile(file) {
+            if (!file) return;
+            const maxBytes = 2 * 1024 * 1024;
+            if (file.size > maxBytes) {
+                showToast('Ukuran file maksimal 2 MB.');
+                return;
+            }
+            const reader = new FileReader();
+            reader.onload = () => {
+                const result = String(reader.result || '');
+                draftBranding.logoType = 'dataurl';
+                draftBranding.logoValue = result;
+                draftBranding.logoLabel = `File: ${file.name}`;
+                updateBrandingPreview();
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function fmtNum(n) {
+            return Number(n || 0).toLocaleString('id-ID');
+        }
+
+        function fmtPct(n) {
+            return Number(n || 0).toFixed(2) + '%';
+        }
+
+        function showToast(msg) {
+            const container = document.getElementById('toastContainer');
+            if (!container) return;
+            const el = document.createElement('div');
+            el.className = 'bg-[#0A224E] text-white px-4 py-2.5 rounded-xl shadow-lg text-xs font-semibold flex items-center gap-2 border-l-4 border-[#C8102E]';
+            el.textContent = msg;
+            container.appendChild(el);
+            setTimeout(() => el.remove(), 2200);
+        }
+
+        function buildAccountPanels() {
+            const container = document.getElementById('accountPanelsContainer');
+            container.innerHTML = ACCOUNTS.map(acc => `
+                <section id="panel-${acc.key}" class="section-panel space-y-5">
+                    <div class="tiktok-col-accent bg-white dark:bg-slate-900 rounded-2xl p-5 sm:p-6 border border-slate-200 dark:border-slate-800 shadow-sm">
+                        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                            <h2 class="font-display text-lg font-bold text-[#0A224E] dark:text-white">Edit Angka Real Time Akun <span style="color:${acc.color}">${acc.name}</span></h2>
+                            <button type="button" data-reset="${acc.key}" class="reset-account-btn inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-[#C8102E] hover:text-[#C8102E] cursor-pointer">
+                                <i class="fa-solid fa-rotate-left"></i> Reset ke Data Awal
+                            </button>
+                        </div>
+                        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3.5">
+                            ${['view', 'like', 'komen', 'share', 'save'].map(metric => `
+                                <div>
+                                    <label for="${acc.key}-input-${metric}" class="block text-[11px] font-bold uppercase text-slate-500 mb-1">${metric}</label>
+                                    <input id="${acc.key}-input-${metric}" type="number" min="0" data-account="${acc.key}" data-metric="${metric}" class="metric-input w-full px-3 py-2 rounded-xl text-sm font-bold bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-600 focus:outline-none focus:border-[#C8102E] focus:ring-2 focus:ring-[#25F4EE]/30">
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 sm:grid-cols-4 xl:grid-cols-7 gap-3.5">
+                        <div class="tiktok-col-accent bg-[#FEF2F2] dark:bg-red-950/30 rounded-2xl p-4 border border-red-100"><p class="text-[10px] font-bold uppercase text-slate-500">View</p><p id="${acc.key}-kpi-view" class="text-xl font-extrabold text-[#0A224E] dark:text-white mt-1">0</p></div>
+                        <div class="tiktok-col-accent bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800"><p class="text-[10px] font-bold uppercase text-slate-500">Like</p><p id="${acc.key}-kpi-like" class="text-xl font-extrabold text-[#0A224E] dark:text-white mt-1">0</p></div>
+                        <div class="tiktok-col-accent bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800"><p class="text-[10px] font-bold uppercase text-slate-500">Komen</p><p id="${acc.key}-kpi-komen" class="text-xl font-extrabold text-[#0A224E] dark:text-white mt-1">0</p></div>
+                        <div class="tiktok-col-accent bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800"><p class="text-[10px] font-bold uppercase text-slate-500">Share</p><p id="${acc.key}-kpi-share" class="text-xl font-extrabold text-[#0A224E] dark:text-white mt-1">0</p></div>
+                        <div class="tiktok-col-accent bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800"><p class="text-[10px] font-bold uppercase text-slate-500">Save</p><p id="${acc.key}-kpi-save" class="text-xl font-extrabold text-[#0A224E] dark:text-white mt-1">0</p></div>
+                        <div class="tiktok-col-accent bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800"><p class="text-[10px] font-bold uppercase text-slate-500">Total Interaksi</p><p id="${acc.key}-kpi-interaksi" class="text-xl font-extrabold text-[#0A224E] dark:text-white mt-1">0</p></div>
+                        <div class="tiktok-col-accent bg-[#FEF2F2] dark:bg-red-950/30 rounded-2xl p-4 border border-red-200"><p class="text-[10px] font-bold uppercase text-[#C8102E]">Engagement Rate</p><p id="${acc.key}-kpi-er" class="text-xl font-extrabold text-[#991B1B] dark:text-red-300 mt-1">0.00%</p></div>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+                        <div class="tiktok-col-accent bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm">
+                            <h3 class="text-sm font-bold text-[#0A224E] dark:text-white mb-3">Grafik Batang Performa ${acc.name}</h3>
+                            <div class="relative h-64 w-full"><canvas id="${acc.key}BarChart"></canvas></div>
+                        </div>
+                        <div class="tiktok-col-accent bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm">
+                            <h3 class="text-sm font-bold text-[#0A224E] dark:text-white mb-3">Distribusi Interaksi ${acc.name}</h3>
+                            <div class="relative h-64 w-full"><canvas id="${acc.key}DonutChart"></canvas></div>
+                        </div>
+                        <div class="tiktok-col-accent bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col">
+                            <div class="flex items-center justify-between gap-2 mb-3">
+                                <h3 class="text-sm font-bold text-[#0A224E] dark:text-white">Persentase Keseluruhan ${acc.name}</h3>
+                                <span id="${acc.key}-all-total" class="text-[11px] font-semibold text-slate-500">Total 0</span>
+                            </div>
+                            <div class="relative h-52 w-full mb-3"><canvas id="${acc.key}AllDonutChart"></canvas></div>
+                            <div id="${acc.key}-all-legend" class="grid grid-cols-2 sm:grid-cols-3 gap-1.5 text-[11px] mt-auto pt-2 border-t border-slate-100 dark:border-slate-800"></div>
+                        </div>
+                    </div>
+
+                    <!-- Bagian Analisis Komentar + Input & Analisis Otomatis AI di Setiap Akun -->
+                    <div class="tiktok-col-accent bg-white dark:bg-slate-900 rounded-2xl p-5 sm:p-6 border border-red-200/80 dark:border-slate-800 shadow-sm space-y-5">
+                        <div class="flex flex-wrap items-start justify-between gap-3">
+                            <div>
+                                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#FEF2F2] text-[#C8102E] border border-red-200 mb-1.5">
+                                    <i class="fa-solid fa-wand-magic-sparkles"></i> Analisis Komentar &amp; Klasifikasi AI
+                                </span>
+                                <h3 class="font-display text-lg font-bold text-[#0A224E] dark:text-white">Analisis Komentar Akun ${acc.name}</h3>
+                                <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Tambahkan komentar baru (bisa sekaligus banyak baris) dan AI akan otomatis mengelompokkannya ke dalam Ajakan, Apresiasi, Pertanyaan, atau Lainnya.</p>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span id="${acc.key}-comment-badge" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-[#FEF2F2] dark:bg-red-950/40 text-[#C8102E] dark:text-red-300 border border-red-200 dark:border-red-800">
+                                    <i class="fa-solid fa-comments"></i> <span id="${acc.key}-comment-count-text">0 Komentar</span>
+                                </span>
+                                <button type="button" data-toggle-comment-form="${acc.key}" class="toggle-comment-form-btn inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold bg-[#C8102E] hover:bg-[#991B1B] text-white shadow-xs transition-colors cursor-pointer">
+                                    <i class="fa-solid fa-plus"></i> Tambah Komentar
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Form Tambah Komentar & Analisis AI -->
+                        <div id="${acc.key}-comment-form-box" class="hidden rounded-2xl p-4 sm:p-5 bg-[#FEF2F2]/80 dark:bg-slate-800/90 border border-red-200 dark:border-red-900/50 space-y-3">
+                            <div class="flex items-center justify-between gap-2">
+                                <label for="${acc.key}-comment-textarea" class="text-xs font-extrabold uppercase tracking-wider text-[#C8102E]">
+                                    Masukkan Komentar Audiens (1 baris = 1 komentar)
+                                </label>
+                                <button type="button" data-close-comment-form="${acc.key}" class="close-comment-form-btn text-slate-400 hover:text-[#C8102E] cursor-pointer" aria-label="Tutup form komentar">
+                                    <i class="fa-solid fa-xmark"></i>
+                                </button>
+                            </div>
+                            <textarea id="${acc.key}-comment-textarea" rows="3" placeholder="Contoh:&#10;wah keren banget kampusnya kak&#10;yuk daftar bareng ke instiki&#10;lokasi kampusnya dimana kak?" class="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-red-200 dark:border-slate-600 text-xs sm:text-sm text-slate-800 dark:text-slate-100 focus:outline-none focus:border-[#C8102E] focus:ring-2 focus:ring-[#C8102E]/15"></textarea>
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <label class="inline-flex items-center gap-2 text-xs text-slate-600 dark:text-slate-300 cursor-pointer select-none">
+                                    <input id="${acc.key}-sync-komen-check" type="checkbox" checked class="rounded border-red-300 text-[#C8102E] focus:ring-[#C8102E]">
+                                    <span>Sinkronkan jumlah angka <strong>Komen</strong> akun ${acc.name} otomatis</span>
+                                </label>
+                                <div class="flex items-center gap-2">
+                                    <button type="button" data-analyze-comment="${acc.key}" class="analyze-comment-btn inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold bg-[#C8102E] hover:bg-[#991B1B] disabled:opacity-60 text-white shadow-xs transition-all cursor-pointer">
+                                        <i class="fa-solid fa-wand-magic-sparkles"></i>
+                                        <span>Analisis Otomatis dengan AI</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Kontainer Dinamis Hasil Analisis Komentar -->
+                        <div id="${acc.key}-comment-analysis-body" class="space-y-4"></div>
+                    </div>
+                </section>
+            `).join('');
+        }
+
+        function renderAccountComments(accKey) {
+            const acc = ACCOUNTS.find(a => a.key === accKey);
+            const bodyEl = document.getElementById(`${accKey}-comment-analysis-body`);
+            const countTextEl = document.getElementById(`${accKey}-comment-count-text`);
+            if (!acc || !bodyEl) return;
+
+            const list = appComments[accKey] || [];
+            const metricKomen = appState[accKey]?.komen || 0;
+
+            if (countTextEl) {
+                countTextEl.textContent = list.length > 0
+                    ? `${list.length} Komentar Dianalisis`
+                    : `${fmtNum(metricKomen)} Komentar`;
+            }
+
+            if (list.length === 0) {
+                bodyEl.innerHTML = `
+                    <div class="rounded-xl p-5 bg-[#FEF2F2]/60 dark:bg-slate-800/70 border border-dashed border-red-200 dark:border-red-900/50 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                        <div class="flex items-start sm:items-center gap-4">
+                            <div class="w-11 h-11 rounded-2xl bg-white dark:bg-slate-900 border border-red-200 dark:border-slate-700 text-[#C8102E] flex items-center justify-center shrink-0 shadow-xs">
+                                <i class="fa-regular fa-comment-dots text-lg"></i>
+                            </div>
+                            <div class="space-y-1">
+                                <p class="text-sm font-bold text-[#0A224E] dark:text-white">Belum Ada Daftar Komentar pada Akun ${acc.name}</p>
+                                <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                                    Klik tombol <strong>Tambah Komentar</strong> di atas untuk memasukkan komentar dari video ${acc.name}. AI akan langsung mengklasifikasikan komentar ke dalam kategori Ajakan, Apresiasi, Pertanyaan, atau Lainnya.
+                                </p>
+                            </div>
+                        </div>
+                        <button type="button" data-toggle-comment-form="${acc.key}" class="toggle-comment-form-btn shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold bg-white dark:bg-slate-900 border border-red-200 dark:border-slate-700 text-[#C8102E] hover:bg-[#C8102E] hover:text-white transition-colors cursor-pointer">
+                            + Input Komentar
+                        </button>
+                    </div>
+                `;
+                return;
+            }
+
+            const total = list.length;
+            const counts = {};
+            COMMENT_CATEGORIES.forEach(cat => { counts[cat.key] = 0; });
+            list.forEach(item => {
+                if (counts[item.category] !== undefined) counts[item.category]++;
+                else counts['Saran & Lainnya']++;
+            });
+
+            const activeCategories = COMMENT_CATEGORIES.filter(cat => counts[cat.key] > 0 || cat.key !== 'Saran & Lainnya');
+            const dominantCat = [...COMMENT_CATEGORIES].sort((a, b) => counts[b.key] - counts[a.key])[0];
+
+            const summaryCardsHtml = `
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-${activeCategories.length} gap-3.5">
+                    ${activeCategories.map(cat => {
+                        const c = counts[cat.key];
+                        const pct = total > 0 ? ((c / total) * 100).toFixed(1) : '0.0';
+                        return `
+                            <div class="rounded-xl p-4 border ${cat.cardClass}">
+                                <p class="text-[11px] font-bold uppercase tracking-wider ${cat.labelClass}">${cat.title}</p>
+                                <p class="text-xl font-extrabold text-[#0A224E] dark:text-white mt-1">${c} Komentar (${pct}%)</p>
+                                <p class="text-[11px] text-slate-600 dark:text-slate-300 mt-1">${cat.desc}</p>
+                            </div>
+                        `;
+                    }).join('')}
+                </div>
+            `;
+
+            const cardsHtml = list.map((c, idx) => {
+                const catMeta = COMMENT_CATEGORIES.find(cat => cat.key === c.category) || COMMENT_CATEGORIES[3];
+                return `
+                    <div class="rounded-xl p-3.5 bg-white dark:bg-slate-800/60 border border-red-100 dark:border-slate-700/80 shadow-xs flex flex-col justify-between gap-2.5 group">
+                        <div class="flex items-start justify-between gap-2">
+                            <div class="flex items-start gap-2.5 min-w-0">
+                                <span class="w-6 h-6 rounded-full bg-[#C8102E] text-white text-[11px] font-bold inline-flex items-center justify-center shrink-0 mt-0.5">${idx + 1}</span>
+                                <p class="text-xs sm:text-sm font-medium text-slate-800 dark:text-slate-100 leading-snug break-words">&ldquo;${escapeHtml(c.text)}&rdquo;</p>
+                            </div>
+                            <button type="button" data-delete-comment="${acc.key}" data-comment-id="${escapeHtml(c.id)}" class="delete-comment-btn opacity-70 hover:opacity-100 text-slate-400 hover:text-[#C8102E] p-1 rounded-lg transition-colors cursor-pointer shrink-0" title="Hapus komentar ini">
+                                <i class="fa-solid fa-trash-can text-xs"></i>
+                            </button>
+                        </div>
+                        <div class="flex items-center justify-between gap-2 pt-1.5 border-t border-red-100/80 dark:border-slate-700/60">
+                            <span class="text-[10px] font-semibold text-slate-400 truncate">${escapeHtml(c.category)}</span>
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border shrink-0 ${catMeta.badgeClass}">${escapeHtml(c.tag || c.category)}</span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            const conclusionText = dominantCat && counts[dominantCat.key] > 0
+                ? `Dari ${total} komentar yang dianalisis AI pada akun ${acc.name}, kategori paling dominan adalah <strong>${dominantCat.title}</strong> (${counts[dominantCat.key]} komentar atau ${((counts[dominantCat.key] / total) * 100).toFixed(1)}%). Hal ini menunjukkan interaksi audiens terhadap video review kampus INSTIKI terklasifikasi secara jelas untuk bahan evaluasi konten berikutnya.`
+                : `Komentar pada akun ${acc.name} telah dianalisis dan diklasifikasikan otomatis oleh AI.`;
+
+            bodyEl.innerHTML = `
+                ${summaryCardsHtml}
+                <div class="space-y-2.5">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <h4 class="text-xs font-extrabold uppercase tracking-wider text-[#C8102E]">Daftar Bukti Komentar (${total} Komentar Tercatat)</h4>
+                        ${accKey === 'davin' ? `
+                            <button type="button" data-restore-davin-comments="true" class="text-[11px] font-semibold text-slate-500 hover:text-[#C8102E] cursor-pointer">
+                                Muat Ulang 9 Komentar Awal Davin
+                            </button>
+                        ` : ''}
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+                        ${cardsHtml}
+                    </div>
+                </div>
+                <div class="rounded-xl p-4 bg-[#FEF2F2] dark:bg-slate-800 border border-red-200 dark:border-slate-700 text-xs sm:text-sm text-slate-700 dark:text-slate-200 leading-relaxed">
+                    <strong class="text-[#C8102E]">Kesimpulan Analisis AI:</strong> ${conclusionText}
+                </div>
+            `;
+        }
+
+        function syncInputs() {
+            ACCOUNTS.forEach(acc => {
+                ['view', 'like', 'komen', 'share', 'save'].forEach(metric => {
+                    const el = document.getElementById(`${acc.key}-input-${metric}`);
+                    if (el) el.value = appState[acc.key][metric];
+                });
+            });
+        }
+
+        function renderMeta() {
+            document.getElementById('meta-display-durasi').textContent = appMeta.durasi;
+            document.getElementById('meta-display-tema').textContent = appMeta.tema;
+            document.getElementById('meta-display-jenis').textContent = appMeta.jenis;
+            document.getElementById('meta-display-target').textContent = appMeta.target;
+            document.getElementById('meta-display-deskripsi').textContent = appMeta.deskripsi;
+
+            document.getElementById('meta-input-durasi').value = appMeta.durasi;
+            document.getElementById('meta-input-tema').value = appMeta.tema;
+            document.getElementById('meta-input-jenis').value = appMeta.jenis;
+            document.getElementById('meta-input-target').value = appMeta.target;
+            document.getElementById('meta-input-deskripsi').value = appMeta.deskripsi;
+            updateDropdownLabels();
+        }
+
+        function updateDropdownLabels() {
+            const select = document.getElementById('sectionSelect');
+            if (!select) return;
+            const totalView = ACCOUNTS.reduce((s, a) => s + appState[a.key].view, 0);
+            const shortDur = appMeta.durasi.replace(/\s*menit$/i, '').trim();
+            const descOpt = select.querySelector('option[value="desc"]');
+            if (descOpt) descOpt.textContent = `Deskripsi Video (${shortDur} Menit | Review Kampus)`;
+            ACCOUNTS.forEach(acc => {
+                const opt = select.querySelector(`option[value="${acc.key}"]`);
+                if (opt) opt.textContent = `Akun ${acc.name} (${fmtNum(appState[acc.key].view)} Views)`;
+            });
+            const gabOpt = select.querySelector('option[value="gabungan"]');
+            if (gabOpt) gabOpt.textContent = `Gabungan & Perbandingan (Total ${fmtNum(totalView)} Views)`;
+        }
+
+        function renderNumbers() {
+            const totals = { view: 0, like: 0, komen: 0, share: 0, save: 0 };
+            const rows = ACCOUNTS.map(acc => {
+                const s = calcStats(appState[acc.key]);
+                totals.view += s.view; totals.like += s.like; totals.komen += s.komen; totals.share += s.share; totals.save += s.save;
+
+                document.getElementById(`${acc.key}-kpi-view`).textContent = fmtNum(s.view);
+                document.getElementById(`${acc.key}-kpi-like`).textContent = fmtNum(s.like);
+                document.getElementById(`${acc.key}-kpi-komen`).textContent = fmtNum(s.komen);
+                document.getElementById(`${acc.key}-kpi-share`).textContent = fmtNum(s.share);
+                document.getElementById(`${acc.key}-kpi-save`).textContent = fmtNum(s.save);
+                document.getElementById(`${acc.key}-kpi-interaksi`).textContent = fmtNum(s.interaksi);
+                document.getElementById(`${acc.key}-kpi-er`).textContent = fmtPct(s.er);
+
+                renderAccountComments(acc.key);
+
+                const allSum = s.view + s.like + s.komen + s.share + s.save;
+                const allTotalEl = document.getElementById(`${acc.key}-all-total`);
+                if (allTotalEl) allTotalEl.textContent = `Total ${fmtNum(allSum)}`;
+                const allLegendEl = document.getElementById(`${acc.key}-all-legend`);
+                if (allLegendEl) {
+                    const items = [
+                        { label: 'View', val: s.view, color: '#25F4EE' },
+                        { label: 'Like', val: s.like, color: '#C8102E' },
+                        { label: 'Komen', val: s.komen, color: '#0A224E' },
+                        { label: 'Share', val: s.share, color: '#F59E0B' },
+                        { label: 'Save', val: s.save, color: '#64748B' }
+                    ];
+                    allLegendEl.innerHTML = items.map(it => {
+                        const pct = allSum > 0 ? ((it.val / allSum) * 100).toFixed(1) : '0.0';
+                        return `<div class="flex items-center justify-between gap-1 px-2 py-1 rounded-lg bg-slate-50 dark:bg-slate-800/70">
+                            <span class="inline-flex items-center gap-1 font-semibold text-slate-700 dark:text-slate-200 truncate"><span class="w-2 h-2 rounded-full shrink-0" style="background:${it.color}"></span>${it.label}</span>
+                            <span class="font-bold text-[#0A224E] dark:text-white shrink-0">${pct}%</span>
+                        </div>`;
+                    }).join('');
+                }
+                return { acc, s };
+            });
+
+            const totalInteraksi = totals.like + totals.komen + totals.share + totals.save;
+            const avgEr = totals.view > 0 ? (totalInteraksi / totals.view) * 100 : 0;
+
+            // Hitung rata-rata sentimen gabungan dari seluruh komentar 4 akun
+            let gPos = 0, gNeu = 0, gNeg = 0, gTotal = 0;
+            rows.forEach(r => {
+                const sm = calcAccountSentimentSummary(r.acc.key);
+                gPos += sm.pos;
+                gNeu += sm.neu;
+                gNeg += sm.neg;
+                gTotal += sm.total;
+            });
+            const posPct = gTotal > 0 ? (gPos / gTotal) * 100 : 0;
+            const neuPct = gTotal > 0 ? (gNeu / gTotal) * 100 : 0;
+            const negPct = gTotal > 0 ? (gNeg / gTotal) * 100 : 0;
+            const gScore = gTotal > 0 ? (gPos - gNeg) / gTotal : 0;
+            const gVerdict = gTotal === 0
+                ? 'Rata-Rata: Belum Ada Komen'
+                : gScore >= 0.25
+                    ? 'Rata-Rata: Positif'
+                    : gScore <= -0.25
+                        ? 'Rata-Rata: Negatif'
+                        : 'Rata-Rata: Netral';
+
+            const verdictEl = document.getElementById('gab-sentiment-verdict');
+            if (verdictEl) verdictEl.textContent = gVerdict;
+            const posEl = document.getElementById('gab-sent-pos');
+            if (posEl) posEl.textContent = `${posPct.toFixed(1)}%`;
+            const neuEl = document.getElementById('gab-sent-neu');
+            if (neuEl) neuEl.textContent = `${neuPct.toFixed(1)}%`;
+            const negEl = document.getElementById('gab-sent-neg');
+            if (negEl) negEl.textContent = `${negPct.toFixed(1)}%`;
+            const posSub = document.getElementById('gab-sent-pos-sub');
+            if (posSub) posSub.textContent = `${gPos} komentar (minat, ajakan & apresiasi)`;
+            const neuSub = document.getElementById('gab-sent-neu-sub');
+            if (neuSub) neuSub.textContent = `${gNeu} komentar (tanya info & umum)`;
+            const negSub = document.getElementById('gab-sent-neg-sub');
+            if (negSub) negSub.textContent = `${gNeg} komentar (kritik & keluhan)`;
+            const barPos = document.getElementById('gab-sent-bar-pos');
+            if (barPos) barPos.style.width = `${posPct.toFixed(1)}%`;
+            const barNeu = document.getElementById('gab-sent-bar-neu');
+            if (barNeu) barNeu.style.width = `${neuPct.toFixed(1)}%`;
+            const barNeg = document.getElementById('gab-sent-bar-neg');
+            if (barNeg) barNeg.style.width = `${negPct.toFixed(1)}%`;
+            const noteEl = document.getElementById('gab-sentiment-note');
+            if (noteEl) {
+                noteEl.innerHTML = gTotal > 0
+                    ? `<strong class="text-[#C8102E]">Ringkasan Sentimen:</strong> Dari ${gTotal} komentar tercatat di seluruh akun, rata-rata komentar cenderung <strong>${gVerdict.replace('Rata-Rata: ', '')}</strong> (Positif ${posPct.toFixed(1)}%, Netral/Tanya ${neuPct.toFixed(1)}%, Negatif ${negPct.toFixed(1)}%).`
+                    : `<strong class="text-[#C8102E]">Ringkasan Sentimen:</strong> Belum ada komentar yang diinput pada 4 akun untuk menghitung rata-rata positif atau negatif.`;
+            }
+
+            document.getElementById('gab-kpi-view').textContent = fmtNum(totals.view);
+            document.getElementById('gab-kpi-interaksi').textContent = fmtNum(totalInteraksi);
+            document.getElementById('gab-kpi-er').textContent = fmtPct(avgEr);
+            document.getElementById('gab-kpi-sharesave').textContent = fmtNum(totals.share + totals.save);
+            document.getElementById('gab-kpi-sharesave-sub').textContent = `${fmtNum(totals.share)} share • ${fmtNum(totals.save)} save`;
+
+            ['view', 'like', 'komen', 'share'].forEach(metric => {
+                const total = totals[metric];
+                document.getElementById(`donut-total-${metric}`).textContent = `Total ${fmtNum(total)}`;
+
+                let topAcc = rows[0];
+                rows.forEach(r => { if (r.s[metric] > topAcc.s[metric]) topAcc = r; });
+                const topPct = total > 0 ? (topAcc.s[metric] / total) * 100 : 0;
+                document.getElementById(`donut-top-label-${metric}`).textContent = total > 0 ? topAcc.acc.name : 'Kosong';
+                document.getElementById(`donut-center-${metric}`).textContent = `${topPct.toFixed(1)}%`;
+
+                const tbody = document.getElementById(`donut-table-${metric}`);
+                tbody.innerHTML = rows.map(r => {
+                    const val = r.s[metric];
+                    const pct = total > 0 ? (val / total) * 100 : 0;
+                    return `<tr><td class="py-1.5 font-semibold"><span class="inline-block w-2 h-2 rounded-full mr-1.5" style="background:${r.acc.color}"></span>${r.acc.name}</td><td class="py-1.5 text-right font-bold">${fmtNum(val)}</td><td class="py-1.5 text-right text-slate-500">${pct.toFixed(1)}%</td></tr>`;
+                }).join('');
+
+                const fb = document.getElementById(`donut-fallback-${metric}`);
+                if (fb) {
+                    if (total > 0) {
+                        let cursor = 0;
+                        const stops = rows.map(r => {
+                            const start = cursor;
+                            cursor += (r.s[metric] / total) * 100;
+                            return `${r.acc.color} ${start.toFixed(2)}% ${cursor.toFixed(2)}%`;
+                        });
+                        fb.style.background = `conic-gradient(${stops.join(', ')})`;
+                    } else {
+                        fb.style.background = '#cbd5e1';
+                    }
+                }
+            });
+
+            const compareBody = document.getElementById('compareTableBody');
+            compareBody.innerHTML = rows.map(r => {
+                const sm = calcAccountSentimentSummary(r.acc.key);
+                const sentBadge = sm.total === 0
+                    ? '<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400">Belum Ada</span>'
+                    : sm.label === 'Positif'
+                        ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-[#FEF2F2] text-[#C8102E] border border-red-200 dark:bg-red-950/40 dark:text-red-300 dark:border-red-800">Positif (${((sm.pos / sm.total) * 100).toFixed(0)}%)</span>`
+                        : sm.label === 'Negatif'
+                            ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-red-100 text-[#991B1B] border border-red-300">Negatif (${((sm.neg / sm.total) * 100).toFixed(0)}%)</span>`
+                            : `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-[#0A224E] border border-slate-300 dark:bg-slate-800 dark:text-slate-200 dark:border-slate-600">Netral</span>`;
+                return `
+                <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40">
+                    <td class="px-5 py-3.5 font-bold" style="color:${r.acc.color}">${r.acc.name}</td>
+                    <td class="px-4 py-3.5 text-right font-semibold">${fmtNum(r.s.view)}</td>
+                    <td class="px-4 py-3.5 text-right">${fmtNum(r.s.like)}</td>
+                    <td class="px-4 py-3.5 text-right">${fmtNum(r.s.komen)}</td>
+                    <td class="px-4 py-3.5 text-right">${fmtNum(r.s.share)}</td>
+                    <td class="px-4 py-3.5 text-right">${fmtNum(r.s.save)}</td>
+                    <td class="px-4 py-3.5 text-right font-bold">${fmtNum(r.s.interaksi)}</td>
+                    <td class="px-4 py-3.5 text-right">${sentBadge}</td>
+                    <td class="px-5 py-3.5 text-right font-extrabold text-[#C8102E]">${fmtPct(r.s.er)}</td>
+                </tr>
+            `;
+            }).join('') + `
+                <tr class="bg-[#FEF2F2] dark:bg-red-950/30 font-extrabold border-t-2 border-[#C8102E]">
+                    <td class="px-5 py-3.5 text-[#0A224E] dark:text-white">Total / Rata-rata</td>
+                    <td class="px-4 py-3.5 text-right">${fmtNum(totals.view)}</td>
+                    <td class="px-4 py-3.5 text-right">${fmtNum(totals.like)}</td>
+                    <td class="px-4 py-3.5 text-right">${fmtNum(totals.komen)}</td>
+                    <td class="px-4 py-3.5 text-right">${fmtNum(totals.share)}</td>
+                    <td class="px-4 py-3.5 text-right">${fmtNum(totals.save)}</td>
+                    <td class="px-4 py-3.5 text-right">${fmtNum(totalInteraksi)}</td>
+                    <td class="px-4 py-3.5 text-right text-[#C8102E]">${gVerdict.replace('Rata-Rata: ', '')}</td>
+                    <td class="px-5 py-3.5 text-right text-[#C8102E]">${fmtPct(avgEr)}</td>
+                </tr>
+            `;
+
+            updateDropdownLabels();
+        }
+
+        const directValueLabelsPlugin = {
+            id: 'directValueLabels',
+            afterDatasetsDraw(chart) {
+                const { ctx, config } = chart;
+                const type = config.type;
+                const isDark = document.documentElement.classList.contains('dark');
+
+                ctx.save();
+                if (type === 'bar') {
+                    ctx.font = '700 11px Inter, sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'bottom';
+                    ctx.fillStyle = isDark ? '#f8fafc' : '#0E224A';
+
+                    chart.data.datasets.forEach((dataset, dsIdx) => {
+                        const meta = chart.getDatasetMeta(dsIdx);
+                        if (meta.hidden) return;
+                        meta.data.forEach((bar, idx) => {
+                            const val = Number(dataset.data[idx] || 0);
+                            const yPos = Math.max(bar.y - 4, chart.chartArea.top + 12);
+                            ctx.fillText(val.toLocaleString('id-ID'), bar.x, yPos);
+                        });
+                    });
+                } else if (type === 'doughnut') {
+                    const dataset = chart.data.datasets[0];
+                    const meta = chart.getDatasetMeta(0);
+                    if (!dataset || !meta || meta.hidden) {
+                        ctx.restore();
+                        return;
+                    }
+                    const labels = chart.data.labels || [];
+                    if (labels.length === 1 && labels[0] === 'Kosong') {
+                        ctx.restore();
+                        return;
+                    }
+
+                    ctx.font = '800 10px Inter, sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+
+                    const totalSum = dataset.data.reduce((sum, v) => sum + Number(v || 0), 0);
+
+                    meta.data.forEach((arc, idx) => {
+                        const val = Number(dataset.data[idx] || 0);
+                        if (val <= 0 || totalSum <= 0) return;
+
+                        const props = arc.getProps(['x', 'y', 'startAngle', 'endAngle', 'innerRadius', 'outerRadius'], true);
+                        const angleSpan = props.endAngle - props.startAngle;
+                        if (angleSpan < 0.24) return;
+
+                        const midAngle = (props.startAngle + props.endAngle) / 2;
+                        const midRadius = (props.innerRadius + props.outerRadius) / 2;
+                        const lx = props.x + Math.cos(midAngle) * midRadius;
+                        const ly = props.y + Math.sin(midAngle) * midRadius;
+
+                        const pct = (val / totalSum) * 100;
+                        const text = `${pct >= 10 ? pct.toFixed(0) : pct.toFixed(1)}%`;
+                        const bgColor = Array.isArray(dataset.backgroundColor) ? dataset.backgroundColor[idx] : '#0E224A';
+                        ctx.fillStyle = (bgColor === '#F59E0B' || bgColor === '#25F4EE') ? '#0E224A' : '#FFFFFF';
+                        ctx.fillText(text, lx, ly);
+                    });
+                }
+                ctx.restore();
+            }
+        };
+
+        function setChart(key, canvasId, config) {
+            const canvas = document.getElementById(canvasId);
+            if (!canvas) return;
+            if (chartsMap[key]) chartsMap[key].destroy();
+            config.plugins = [...(config.plugins || []), directValueLabelsPlugin];
+            chartsMap[key] = new Chart(canvas, config);
+        }
+
+        function toggleDonutFallback(show) {
+            ['view', 'like', 'komen', 'share'].forEach(metric => {
+                const canvas = document.getElementById(`donut${metric.charAt(0).toUpperCase() + metric.slice(1)}Chart`);
+                const fb = document.getElementById(`donut-fallback-${metric}`);
+                if (canvas) canvas.style.display = show ? 'none' : 'block';
+                if (fb) { fb.classList.toggle('hidden', !show); fb.classList.toggle('flex', show); }
+            });
+        }
+
+        function renderActiveCharts() {
+            if (typeof Chart === 'undefined') { toggleDonutFallback(true); return; }
+            toggleDonutFallback(false);
+            const isDark = document.documentElement.classList.contains('dark');
+            const textColor = isDark ? '#cbd5e1' : '#475569';
+            const gridColor = isDark ? 'rgba(148,163,184,0.15)' : 'rgba(148,163,184,0.25)';
+
+            try {
+                const accObj = ACCOUNTS.find(a => a.key === activeSection);
+                if (accObj) {
+                    const d = appState[accObj.key];
+                    setChart(`${accObj.key}Bar`, `${accObj.key}BarChart`, {
+                        type: 'bar',
+                        data: { labels: ['Like', 'Komen', 'Share', 'Save'], datasets: [{ data: [d.like, d.komen, d.share, d.save], backgroundColor: ['#C8102E', '#0A224E', '#F59E0B', '#64748B'], borderRadius: 10 }] },
+                        options: { responsive: true, maintainAspectRatio: false, layout: { padding: { top: 20 } }, plugins: { legend: { display: false } }, scales: { x: { ticks: { color: textColor } }, y: { beginAtZero: true, grace: '15%', grid: { color: gridColor }, ticks: { color: textColor, precision: 0 } } } }
+                    });
+                    const t = d.like + d.komen + d.share + d.save;
+                    setChart(`${accObj.key}Donut`, `${accObj.key}DonutChart`, {
+                        type: 'doughnut',
+                        data: { labels: t > 0 ? ['Like', 'Komen', 'Share', 'Save'] : ['Kosong'], datasets: [{ data: t > 0 ? [d.like, d.komen, d.share, d.save] : [1], backgroundColor: t > 0 ? ['#C8102E', '#0A224E', '#F59E0B', '#64748B'] : ['#cbd5e1'], borderWidth: 0 }] },
+                        options: { responsive: true, maintainAspectRatio: false, cutout: '56%', plugins: { legend: { position: 'bottom', labels: { color: textColor } } } }
+                    });
+                    const allT = d.view + d.like + d.komen + d.share + d.save;
+                    setChart(`${accObj.key}AllDonut`, `${accObj.key}AllDonutChart`, {
+                        type: 'doughnut',
+                        data: {
+                            labels: allT > 0 ? ['View', 'Like', 'Komen', 'Share', 'Save'] : ['Kosong'],
+                            datasets: [{
+                                data: allT > 0 ? [d.view, d.like, d.komen, d.share, d.save] : [1],
+                                backgroundColor: allT > 0 ? ['#25F4EE', '#C8102E', '#0A224E', '#F59E0B', '#64748B'] : ['#cbd5e1'],
+                                borderWidth: 0
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            cutout: '54%',
+                            plugins: {
+                                legend: { display: false },
+                                tooltip: {
+                                    callbacks: {
+                                        label: ctx => {
+                                            const val = Number(ctx.parsed || 0);
+                                            const pct = allT > 0 ? ((val / allT) * 100).toFixed(1) : '0.0';
+                                            return `${ctx.label}: ${val.toLocaleString('id-ID')} (${pct}%)`;
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    });
+                } else if (activeSection === 'gabungan') {
+                    setChart('compareBar', 'compareBarChart', compareMode === 'view' ? {
+                        type: 'bar',
+                        data: { labels: ACCOUNTS.map(a => a.name), datasets: [{ label: 'View', data: ACCOUNTS.map(a => appState[a.key].view), backgroundColor: ACCOUNTS.map(a => a.color), borderRadius: 10 }] },
+                        options: { responsive: true, maintainAspectRatio: false, layout: { padding: { top: 20 } }, plugins: { legend: { display: false } }, scales: { x: { ticks: { color: textColor } }, y: { beginAtZero: true, grace: '15%', grid: { color: gridColor }, ticks: { color: textColor } } } }
+                    } : {
+                        type: 'bar',
+                        data: { labels: ['Like', 'Komen', 'Share', 'Save'], datasets: ACCOUNTS.map(a => ({ label: a.name, data: [appState[a.key].like, appState[a.key].komen, appState[a.key].share, appState[a.key].save], backgroundColor: a.color, borderRadius: 6 })) },
+                        options: { responsive: true, maintainAspectRatio: false, layout: { padding: { top: 20 } }, plugins: { legend: { position: 'bottom', labels: { color: textColor } } }, scales: { x: { ticks: { color: textColor } }, y: { beginAtZero: true, grace: '15%', grid: { color: gridColor }, ticks: { color: textColor, precision: 0 } } } }
+                    });
+
+                    ['view', 'like', 'komen', 'share'].forEach(metric => {
+                        const vals = ACCOUNTS.map(a => appState[a.key][metric]);
+                        const total = vals.reduce((s, v) => s + v, 0);
+                        setChart(`donut-${metric}`, `donut${metric.charAt(0).toUpperCase() + metric.slice(1)}Chart`, {
+                            type: 'doughnut',
+                            data: { labels: total > 0 ? ACCOUNTS.map(a => a.name) : ['Kosong'], datasets: [{ data: total > 0 ? vals : [1], backgroundColor: total > 0 ? ACCOUNTS.map(a => a.color) : ['#cbd5e1'], borderWidth: 0 }] },
+                            options: { responsive: true, maintainAspectRatio: false, cutout: '56%', plugins: { legend: { display: false } } }
+                        });
+                    });
+                }
+            } catch (err) {
+                toggleDonutFallback(true);
+            }
+        }
+
+        function switchSection(section) {
+            const valid = ['desc', ...ACCOUNTS.map(a => a.key), 'gabungan'];
+            if (!valid.includes(section)) return;
+            activeSection = section;
+
+            const select = document.getElementById('sectionSelect');
+            if (select && select.value !== section) select.value = section;
+
+            const badge = document.getElementById('activeSectionBadge');
+            const labels = { desc: 'Deskripsi Video', davin: 'Davin', diah: 'Diah', gusdeva: 'Gus Deva', priska: 'Priska', gabungan: 'Gabungan & Perbandingan' };
+            if (badge) badge.innerHTML = `<i class="fa-solid fa-layer-group"></i> ${labels[section]}`;
+
+            document.querySelectorAll('.section-panel').forEach(p => {
+                p.classList.toggle('is-active', p.id === `panel-${section}`);
+            });
+            requestAnimationFrame(() => renderActiveCharts());
+        }
+
+        window.switchSection = switchSection;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const defaultSvgEl = document.getElementById('defaultInstikiSvg');
+            if (defaultSvgEl) defaultLogoSvgMarkup = defaultSvgEl.outerHTML;
+
+            loadFromStorage();
+            buildAccountPanels();
+
+            document.getElementById('sectionSelect').addEventListener('change', e => switchSection(e.target.value));
+            document.getElementById('themeToggle').addEventListener('click', () => {
+                document.documentElement.classList.toggle('dark');
+                renderActiveCharts();
+            });
+
+            // Event Branding Modal
+            document.getElementById('openBrandingBtn').addEventListener('click', openBrandingModal);
+            document.getElementById('closeBrandingBtn').addEventListener('click', closeBrandingModal);
+            document.getElementById('cancelBrandingBtn').addEventListener('click', closeBrandingModal);
+            document.getElementById('brandingModal').addEventListener('click', e => {
+                if (e.target.id === 'brandingModal') closeBrandingModal();
+            });
+
+            document.querySelectorAll('.logo-mode-btn').forEach(btn => {
+                btn.addEventListener('click', () => setLogoModeTab(btn.dataset.logoMode));
+            });
+
+            const fileInput = document.getElementById('logoFileInput');
+            const dropZone = document.getElementById('logoDropZone');
+            fileInput.addEventListener('change', e => handleLogoFile(e.target.files[0]));
+            ['dragenter', 'dragover'].forEach(evt => {
+                dropZone.addEventListener(evt, e => {
+                    e.preventDefault();
+                    dropZone.classList.add('border-[#C8102E]', 'bg-red-50/60');
+                });
+            });
+            ['dragleave', 'drop'].forEach(evt => {
+                dropZone.addEventListener(evt, e => {
+                    e.preventDefault();
+                    dropZone.classList.remove('border-[#C8102E]', 'bg-red-50/60');
+                });
+            });
+            dropZone.addEventListener('drop', e => {
+                const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+                handleLogoFile(file);
+            });
+
+            document.getElementById('applyLogoUrlBtn').addEventListener('click', () => {
+                const url = document.getElementById('logoUrlInput').value.trim();
+                if (!url) {
+                    showToast('Masukkan URL gambar atau SVG terlebih dahulu.');
+                    return;
+                }
+                draftBranding.logoType = 'url';
+                draftBranding.logoValue = url;
+                draftBranding.logoLabel = `URL: ${url}`;
+                updateBrandingPreview();
+            });
+
+            document.getElementById('applyLogoSvgBtn').addEventListener('click', () => {
+                const rawSvg = document.getElementById('logoSvgInput').value.trim();
+                const clean = sanitizeSvgMarkup(rawSvg);
+                if (!clean) {
+                    showToast('Kode SVG tidak valid. Pastikan memuat tag <svg>...</svg>.');
+                    return;
+                }
+                draftBranding.logoType = 'svg';
+                draftBranding.logoValue = clean;
+                draftBranding.logoLabel = 'SVG Mentah (Vektor Tajam)';
+                updateBrandingPreview();
+            });
+
+            document.getElementById('resetLogoOnlyBtn').addEventListener('click', () => {
+                draftBranding.logoType = 'default';
+                draftBranding.logoValue = '';
+                draftBranding.logoLabel = DEFAULT_BRANDING.logoLabel;
+                document.getElementById('logoUrlInput').value = '';
+                document.getElementById('logoSvgInput').value = '';
+                fileInput.value = '';
+                updateBrandingPreview();
+            });
+
+            document.getElementById('resetAllBrandingBtn').addEventListener('click', () => {
+                draftBranding = { ...DEFAULT_BRANDING };
+                document.getElementById('brand-input-title').value = draftBranding.title;
+                document.getElementById('brand-input-subtitle').value = draftBranding.subtitle;
+                document.getElementById('logoUrlInput').value = '';
+                document.getElementById('logoSvgInput').value = '';
+                fileInput.value = '';
+                updateBrandingPreview();
+            });
+
+            document.getElementById('saveBrandingBtn').addEventListener('click', () => {
+                draftBranding.title = document.getElementById('brand-input-title').value.trim() || DEFAULT_BRANDING.title;
+                draftBranding.subtitle = document.getElementById('brand-input-subtitle').value.trim() || DEFAULT_BRANDING.subtitle;
+                appBranding = { ...draftBranding };
+                renderBranding();
+                saveToStorage();
+                closeBrandingModal();
+                showToast('Judul dan logo dasbor tersimpan.');
+            });
+
+            document.getElementById('resetAllBtn').addEventListener('click', () => {
+                appState = JSON.parse(JSON.stringify(DEFAULT_DATA));
+                appMeta = { ...DEFAULT_META };
+                appBranding = { ...DEFAULT_BRANDING };
+                appComments = JSON.parse(JSON.stringify(DEFAULT_COMMENTS));
+                try { localStorage.removeItem(STORAGE_KEY); } catch (err) {}
+                try {
+                    if (window.name && window.name.startsWith('{')) {
+                        const wn = JSON.parse(window.name);
+                        delete wn[STORAGE_KEY];
+                        window.name = JSON.stringify(wn);
+                    }
+                } catch (err) {}
+                syncInputs();
+                renderMeta();
+                renderBranding();
+                renderNumbers();
+                renderActiveCharts();
+                showToast('Semua data, komentar & branding dikembalikan ke awal.');
+            });
+            document.addEventListener('click', async e => {
+                const toggleFormBtn = e.target.closest('.toggle-comment-form-btn');
+                if (toggleFormBtn) {
+                    const acc = toggleFormBtn.dataset.toggleCommentForm;
+                    const formBox = document.getElementById(`${acc}-comment-form-box`);
+                    const textarea = document.getElementById(`${acc}-comment-textarea`);
+                    if (formBox) {
+                        formBox.classList.toggle('hidden');
+                        if (!formBox.classList.contains('hidden') && textarea) textarea.focus();
+                    }
+                    return;
+                }
+
+                const closeFormBtn = e.target.closest('.close-comment-form-btn');
+                if (closeFormBtn) {
+                    const acc = closeFormBtn.dataset.closeCommentForm;
+                    const formBox = document.getElementById(`${acc}-comment-form-box`);
+                    if (formBox) formBox.classList.add('hidden');
+                    return;
+                }
+
+                const analyzeBtn = e.target.closest('.analyze-comment-btn');
+                if (analyzeBtn) {
+                    const accKey = analyzeBtn.dataset.analyzeComment;
+                    const accObj = ACCOUNTS.find(a => a.key === accKey);
+                    const textarea = document.getElementById(`${accKey}-comment-textarea`);
+                    const syncCheck = document.getElementById(`${accKey}-sync-komen-check`);
+                    if (!textarea || !accObj) return;
+
+                    const lines = textarea.value
+                        .split(/\r?\n/)
+                        .map(line => line.trim())
+                        .filter(Boolean);
+
+                    if (lines.length === 0) {
+                        showToast('Tuliskan minimal 1 komentar terlebih dahulu.');
+                        textarea.focus();
+                        return;
+                    }
+
+                    const originalHtml = analyzeBtn.innerHTML;
+                    analyzeBtn.disabled = true;
+                    analyzeBtn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> <span>AI Menganalisis...</span>`;
+
+                    try {
+                        const analyzedItems = await analyzeCommentsWithAI(accObj.name, lines);
+                        appComments[accKey] = [...(appComments[accKey] || []), ...analyzedItems];
+
+                        if (syncCheck && syncCheck.checked) {
+                            appState[accKey].komen = Math.max(appState[accKey].komen, appComments[accKey].length);
+                            syncInputs();
+                        }
+
+                        textarea.value = '';
+                        renderNumbers();
+                        renderActiveCharts();
+                        saveToStorage();
+                        showToast(`${analyzedItems.length} komentar akun ${accObj.name} berhasil dianalisis AI.`);
+                    } finally {
+                        analyzeBtn.disabled = false;
+                        analyzeBtn.innerHTML = originalHtml;
+                    }
+                    return;
+                }
+
+                const delCommentBtn = e.target.closest('.delete-comment-btn');
+                if (delCommentBtn) {
+                    const accKey = delCommentBtn.dataset.deleteComment;
+                    const commentId = delCommentBtn.dataset.commentId;
+                    appComments[accKey] = (appComments[accKey] || []).filter(c => c.id !== commentId);
+                    renderNumbers();
+                    saveToStorage();
+                    showToast('Komentar dihapus.');
+                    return;
+                }
+
+                const restoreDavinBtn = e.target.closest('[data-restore-davin-comments]');
+                if (restoreDavinBtn) {
+                    appComments.davin = JSON.parse(JSON.stringify(DEFAULT_COMMENTS.davin));
+                    renderNumbers();
+                    saveToStorage();
+                    showToast('9 komentar awal akun Davin dipulihkan.');
+                    return;
+                }
+
+                const btn = e.target.closest('.reset-account-btn[data-reset]');
+                if (btn) {
+                    const acc = btn.dataset.reset;
+                    appState[acc] = { ...DEFAULT_DATA[acc] };
+                    appComments[acc] = JSON.parse(JSON.stringify(DEFAULT_COMMENTS[acc] || []));
+                    syncInputs();
+                    renderNumbers();
+                    renderActiveCharts();
+                    saveToStorage();
+                    showToast(`Data ${acc} direset.`);
+                }
+            });
+
+            const editPanel = document.getElementById('editMetaPanel');
+            document.getElementById('toggleEditMetaBtn').addEventListener('click', () => editPanel.classList.toggle('hidden'));
+            document.getElementById('closeMetaPanelBtn').addEventListener('click', () => editPanel.classList.add('hidden'));
+            document.getElementById('saveMetaBtn').addEventListener('click', () => {
+                appMeta = {
+                    durasi: document.getElementById('meta-input-durasi').value.trim() || DEFAULT_META.durasi,
+                    tema: document.getElementById('meta-input-tema').value.trim() || DEFAULT_META.tema,
+                    jenis: document.getElementById('meta-input-jenis').value.trim() || DEFAULT_META.jenis,
+                    target: document.getElementById('meta-input-target').value.trim() || DEFAULT_META.target,
+                    deskripsi: document.getElementById('meta-input-deskripsi').value.trim() || DEFAULT_META.deskripsi
+                };
+                renderMeta();
+                saveToStorage();
+                editPanel.classList.add('hidden');
+                showToast('Metadata tersimpan.');
+            });
+            document.getElementById('resetMetaBtn').addEventListener('click', () => {
+                appMeta = { ...DEFAULT_META };
+                renderMeta();
+                saveToStorage();
+                showToast('Metadata direset.');
+            });
+
+            renderBranding();
+            renderMeta();
+            syncInputs();
+            renderNumbers();
+            switchSection('desc');
+        });
+    </script>
+</body>
+</html>
